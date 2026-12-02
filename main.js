@@ -90,6 +90,7 @@
      is actually playing, and returns if playback stalls. */
   const heroVideo = document.getElementById('grad-video');
   const giftVideo = document.getElementById('gift-video');
+  const footerVideo = document.getElementById('footer-video');
   const giftEnvelope = giftVideo.parentElement;
   giftVideo.addEventListener('playing', () => giftEnvelope.classList.add('is-playing'));
   for (const event of ['waiting', 'error']) {
@@ -111,8 +112,10 @@
     }, { threshold: 0.25 });
     videoObserver.observe(heroVideo);
     videoObserver.observe(giftVideo);
+    videoObserver.observe(footerVideo);
   } else {
     giftVideo.play().catch(() => {});
+    footerVideo.play().catch(() => {});
   }
 
   /* ---------- Opening screen ---------- */
@@ -154,6 +157,11 @@
     root.classList.remove('cover-open');
     cover.remove();
     invitation.focus({ preventScroll: true });
+    if (!reduceMotion) {
+      import('./binary.js').then(({ startBinarySweep }) => startBinarySweep()).catch(() => {
+        // The original invitation remains visible if binary rendering is unavailable.
+      });
+    }
   }
 
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

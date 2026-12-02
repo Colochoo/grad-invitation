@@ -41,9 +41,17 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- Artboard + positioning helpers ---------- */
-.page, .invitation-footer {
+.invitation-art, .page, .invitation-footer {
   width: min(100%, 480px);
   margin: 0 auto;
+}
+
+.binary-overlay {
+  position: fixed;
+  top: 0;
+  z-index: 5;
+  display: none;
+  pointer-events: none;
 }
 
 .page {
@@ -53,7 +61,7 @@ button { font: inherit; color: inherit; }
   --u: calc(100cqw / 375);   /* resolved by each child against .page's width */
 }
 .invitation-footer { padding-block-start: clamp(240px, 70vw, 400px); }
-.invitation-footer img { width: 100%; height: auto; }
+.invitation-footer video { display: block; width: 100%; height: auto; }
 
 .a {
   position: absolute;
@@ -98,10 +106,11 @@ img.a, video.a { height: auto; display: block; }
 }
 
 .celebration-details {
-  margin-block-start: calc(85.8 * var(--u));
+  margin-block-start: calc(30 * var(--u));
   padding: calc(24 * var(--u)) 0 calc(63 * var(--u));
   color: #171717;
 }
+.celebration-cap { display: block; width: calc(64 * var(--u)); height: auto; margin: 0 auto calc(18 * var(--u)); }
 .celebration-heading {
   margin: 0;
   color: #90702f;
@@ -195,6 +204,9 @@ img.a, video.a { height: auto; display: block; }
 .gift-envelope video { opacity: 0; transition: opacity .2s ease; }
 .gift-envelope.is-playing video { opacity: 1; }
 .gift-envelope.is-playing { animation: gift-sway 6s ease-in-out infinite; }
+/* Slow vertical bob; uses `translate` so it never fights the entrance transforms. */
+.float { animation: float 7s ease-in-out var(--fd, 0s) infinite alternate; }
+@keyframes float { from { translate: 0 calc(-9 * var(--u)); } to { translate: 0 calc(9 * var(--u)); } }
 @keyframes gift-sway {
   0%, 100% { transform: rotate(0deg); }
   25% { transform: rotate(15deg); }
@@ -254,7 +266,9 @@ img.a, video.a { height: auto; display: block; }
 .is-in .fx-rise, .is-in.fx-rise { animation: rise .5s var(--ease-out-cubic) var(--d, 0ms) both; }
 .is-in .fx-drift,.is-in.fx-drift{ animation: drift var(--dur, 2.5s) var(--ease-out) var(--d, 0ms) both; }
 .is-in.fx-drift.fx-fade         { animation: drift var(--dur) var(--ease-out) var(--d) both, fade .4s ease-out var(--d) both; }
-.is-in .ch                      { animation: blurIn var(--cd) ease-out var(--cdl) both; }
+/* Letters rest in their plain end state (no held filter): iOS Safari keeps a filtered
+   layer rasterised at the blurred stage when the fill-mode holds `filter: blur(0)`. */
+.is-in .ch                      { opacity: 1; animation: blurIn var(--cd) ease-out var(--cdl) backwards; }
 .is-in .fx-up                   { animation: slideUp 1.6s var(--ease-out) var(--d, 300ms) both; }
 .is-in .fx-wipe                 { animation: wipe 1.45s var(--ease-out) var(--d, 0ms) both; }
 .is-in .tw, .is-in.tw           { animation: appear 1ms linear var(--cdl) both; }
@@ -410,7 +424,7 @@ html:not(.js) .cover { display: none; }
     opacity: 1 !important; animation: none !important; clip-path: none !important; filter: none !important; transform: none !important;
   }
   .env-seal img { animation: none; }
-  .gift-envelope { animation: none !important; }
+  .gift-envelope, .float { animation: none !important; }
   .gift-envelope video { display: none; }
   .falling-confetti { display: none; }
   .cover-title path { animation: none; fill: currentColor; stroke-width: 0; stroke-dashoffset: 0; }

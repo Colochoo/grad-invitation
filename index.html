@@ -78,6 +78,7 @@
     <div class="falling-confetti" id="falling-confetti" aria-hidden="true"></div>
   </div>
 
+  <div class="invitation-art" id="invitation-art">
   <main class="page" id="invitation" tabindex="-1">
 
     <!-- S1 · Hero card -->
@@ -123,7 +124,7 @@
 
     <!-- S2 · Envelope card + campus photo -->
     <section class="invitation-intro" aria-label="Invitación">
-      <img class="a" style="--x:-37.5;--y:25.9;--w:260.4" src="assets/img/confetti-top-left.webp" alt="" loading="lazy">
+      <img class="a float" style="--x:-37.5;--y:25.9;--w:260.4" src="assets/img/confetti-top-left.webp" alt="" loading="lazy">
       <!-- One frame for hero + invitation: its side borders run unbroken from the top of the hero to the bottom. -->
       <div class="a h frame" style="--x:15;--y:-684;--w:345;--h:2065.6"></div>
       <!-- Divider between the two cards: gold rules around a mortarboard -->
@@ -153,11 +154,12 @@
         <img class="a tree" style="--x:-29.3;--y:0;--w:256.4" src="assets/img/tree.webp" alt="" loading="lazy">
         <img class="a campus-front" style="--x:0;--y:0;--w:375" src="assets/img/campus.webp" alt="" aria-hidden="true" loading="lazy">
       </div>
-      <img class="a" style="--x:157.3;--y:439.9;--w:297.4" src="assets/img/confetti-bottom-right.webp" alt="" loading="lazy">
+      <img class="a float" style="--x:198;--y:420;--w:207;--fd:-3.5s" src="assets/img/confetti-envelope.webp" alt="" loading="lazy">
     </section>
 
     <!-- S4 · Date, time, place -->
     <section class="celebration-details" data-trigger aria-labelledby="celebration-heading">
+      <img class="celebration-cap fx-grow" src="assets/img/cap-grad.svg" alt="" width="392" height="268">
       <h2 id="celebration-heading" class="celebration-heading fx-wipe">La celebración</h2>
       <time class="celebration-date f-serif fx-wipe" datetime="2026-12-19">
         <span class="celebration-month">Diciembre</span>
@@ -196,9 +198,11 @@
   </main>
 
   <footer class="invitation-footer">
-    <img src="assets/img/footer-street.webp" width="960" height="640" loading="lazy"
-         alt="Calle decorada con papel picado de colores">
+    <video id="footer-video" src="assets/video/video-footer.mp4" poster="assets/img/footer-street.webp"
+           width="848" height="566" muted loop playsinline preload="none" disablepictureinpicture
+           aria-label="Calle decorada con papel picado de colores"></video>
   </footer>
+  </div>
 
   <script src="main.js"></script>
 </body>
