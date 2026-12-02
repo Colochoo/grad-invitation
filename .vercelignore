@@ -1,0 +1,5 @@
+assets/originals/
+docs/
+.claude/
+skills-lock.json
+.gitignore
