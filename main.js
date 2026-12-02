@@ -85,18 +85,34 @@
     startObserving();
   }
 
-  /* ---------- Hero video ----------
-     Loops while on screen, pauses off screen. The poster (grad-child.webp)
-     covers slow connections and reduced-motion users. */
+  /* ---------- Videos ----------
+     Play only while visible. The gift image stays in place until its video
+     is actually playing, and returns if playback stalls. */
   const heroVideo = document.getElementById('grad-video');
+  const giftVideo = document.getElementById('gift-video');
+  const giftEnvelope = giftVideo.parentElement;
+  giftVideo.addEventListener('playing', () => giftEnvelope.classList.add('is-playing'));
+  for (const event of ['waiting', 'error']) {
+    giftVideo.addEventListener(event, () => giftEnvelope.classList.remove('is-playing'));
+  }
   if (reduceMotion) {
     heroVideo.removeAttribute('autoplay');
     heroVideo.pause();
+    giftVideo.pause();
   } else if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) heroVideo.play().catch(() => {});
-      else heroVideo.pause();
-    }, { threshold: 0.25 }).observe(heroVideo);
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) target.play().catch(() => {});
+        else {
+          target.pause();
+          if (target === giftVideo) giftEnvelope.classList.remove('is-playing');
+        }
+      });
+    }, { threshold: 0.25 });
+    videoObserver.observe(heroVideo);
+    videoObserver.observe(giftVideo);
+  } else {
+    giftVideo.play().catch(() => {});
   }
 
   /* ---------- Opening screen ---------- */

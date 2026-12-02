@@ -27,7 +27,7 @@
   <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corinthia&family=Ibarra+Real+Nova:wght@400..700&family=Marcellus&family=Pinyon+Script&family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corinthia&family=Ibarra+Real+Nova:ital,wght@0,400..700;1,600&family=Marcellus&family=Pinyon+Script&family=Share+Tech+Mono&display=swap">
   <link rel="preload" as="image" href="assets/img/envelope-open.webp">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -38,6 +38,8 @@
     <div class="cover-inner">
       <img class="cover-confetti cover-confetti--tl" src="assets/img/confetti-top-left.webp" alt="">
       <img class="cover-confetti cover-confetti--br" src="assets/img/confetti-bottom-right.webp" alt="">
+      <img class="cover-orchid cover-orchid--tr" src="assets/img/orchid-top-right.webp" alt="" width="700" height="651">
+      <img class="cover-orchid cover-orchid--bl" src="assets/img/orchid-bottom-left.webp" alt="" width="560" height="587">
       <h1 class="cover-title" aria-label="¡Estás Invitado!">
         <svg viewBox="0 0 119.863 19.1406" aria-hidden="true" focusable="false">
           <path pathLength="1" d="M8.58 6.45Q7.99 6.45 7.99 5.83Q7.99 5.48 8.3 5.2Q8.6 4.92 8.96 4.92Q9.24 4.92 9.4 5.1Q9.57 5.27 9.57 5.55Q9.57 5.88 9.28 6.16Q8.98 6.45 8.58 6.45ZM0.39 17.43Q2.08 15.54 3.21 13.99Q4.34 12.45 5.26 11.13Q6.12 9.93 6.65 9.18Q7.18 8.44 7.36 8.17Q7.47 8.02 7.58 8.02Q7.68 8.02 7.68 8.12Q7.68 8.24 7.5 8.55Q7.14 9.23 6.61 10.15Q6.07 11.06 5.47 12.07Q4.87 13.07 4.29 14.01Q3.7 14.96 3.23 15.71Q2.75 16.46 2.49 16.85L2.09 17.43Q1.97 17.41 1.7 17.39Q1.44 17.37 1.04 17.39Q0.98 17.39 0.75 17.4Q0.52 17.41 0.39 17.43Z"/>
@@ -80,9 +82,10 @@
 
     <!-- S1 · Hero card -->
     <section class="a h sec" id="hero" style="--y:0;--h:730" aria-label="Graduado">
-      <div class="a h clip" style="--x:30;--y:306.5;--w:315;--h:406">
+      <div class="a h clip fade-b" style="--x:30;--y:306.5;--w:315;--h:406">
         <video class="a fx-up" id="grad-video" style="--x:-4.4;--y:0;--w:320.5" src="assets/video/animation-video.mp4" poster="assets/img/grad-child.webp" width="1244" height="1660" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Cesar de niño con toga y birrete de graduación"></video>
       </div>
+      <img class="a fx-grow" style="--x:152.5;--y:25;--w:70;--d:300ms" src="assets/img/logo-ksu.svg" alt="Kennesaw State University" width="431" height="418">
       <div class="a h fx-grow" style="--x:30;--y:86.2;--w:315;--h:179.4">
         <h2 class="a h f-name" style="--x:0;--y:8;--w:315;--h:68" aria-label="Eng. Cesar Arevalo Colocho">
           <svg viewBox="0 0 315 68" aria-hidden="true" focusable="false">
@@ -119,7 +122,7 @@
     </section>
 
     <!-- S2 · Envelope card + campus photo -->
-    <section class="a h sec" style="--y:700;--h:1381.6" aria-label="Invitación">
+    <section class="invitation-intro" aria-label="Invitación">
       <img class="a" style="--x:-37.5;--y:25.9;--w:260.4" src="assets/img/confetti-top-left.webp" alt="" loading="lazy">
       <!-- One frame for hero + invitation: its side borders run unbroken from the top of the hero to the bottom. -->
       <div class="a h frame" style="--x:15;--y:-684;--w:345;--h:2065.6"></div>
@@ -154,25 +157,34 @@
     </section>
 
     <!-- S4 · Date, time, place -->
-    <section class="a h sec details" data-trigger style="--y:2167.4;--h:200" aria-label="Fecha, hora y lugar">
-      <div class="a h line fx-draw" style="--x:249;--y:18.3;--w:1;--h:76.7;--d:260ms"></div>
-      <div class="a h line fx-draw" style="--x:221.9;--y:109.9;--w:1;--h:76.7;--d:770ms"></div>
-      <p class="a t f-deco up fx-wipe" style="--x:127.9;--y:28.5;--w:110.1;--fs:21.3;--lh:18.3;--d:130ms">Diciembre</p>
-      <p class="a t f-deco up fx-wipe" style="--x:135.2;--y:55.6;--w:82.6;--fs:31.9;--lh:27.5;--ls:2.24;--d:130ms">19</p>
-      <p class="a t f-deco up fx-wipe" style="--x:226.8;--y:120.2;--w:83.6;--fs:19;--lh:18.3;--d:380ms">5:00</p>
-      <p class="a t f-deco up fx-wipe" style="--x:71.6;--y:140;--w:145.3;--fs:17.8;--lh:19.7;--ls:0.99;--d:515ms">En mi hogar</p>
-      <p class="a t f-deco up fx-wipe" style="--x:227.9;--y:147.3;--w:83.6;--fs:29.2;--lh:27.5;--ls:2.24;--d:645ms">PM</p>
+    <section class="celebration-details" data-trigger aria-labelledby="celebration-heading">
+      <h2 id="celebration-heading" class="celebration-heading fx-wipe">La celebración</h2>
+      <time class="celebration-date f-serif fx-wipe" datetime="2026-12-19">
+        <span class="celebration-month">Diciembre</span>
+        <span class="celebration-day">19</span>
+      </time>
+      <div class="celebration-info f-serif">
+        <p class="celebration-place fx-wipe" style="--d:250ms">En mi hogar</p>
+        <time class="celebration-time" datetime="17:00">
+          <span class="fx-wipe" style="--d:380ms">5:00<br>PM</span>
+        </time>
+      </div>
     </section>
 
     <!-- S5 · Gift note -->
-    <section class="a h sec" style="--y:2397.4;--h:90" aria-label="Regalo">
-      <img class="a" style="--x:129.1;--y:18.3;--w:120" src="assets/img/envelope-heart.webp" alt="" loading="lazy">
-      <p class="a t f-script fx-drift fx-fade" data-trigger style="--x:46.7;--y:21.1;--w:281.6;--fs:26.3;--lh:35.4;--d:900ms;--dur:2200ms"
-         data-split="blur" data-base="900" data-spread="1700" data-dur="560">Muestra de cariño en sobre</p>
+    <section class="gift-note" aria-label="Regalo">
+      <div class="gift-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="gift-message f-serif" data-trigger data-split="blur" data-base="900" data-spread="1700"
+         data-dur="560">Muestra de cariño en sobre</p>
+      <div class="gift-envelope" aria-hidden="true">
+        <img src="assets/img/envelope-heart.webp" alt="">
+        <video id="gift-video" src="assets/video/envelop.mp4" poster="assets/img/envelope-heart.webp"
+               muted loop playsinline preload="none" disablepictureinpicture></video>
+      </div>
     </section>
 
     <!-- S6 · University card -->
-    <section class="a h sec" style="--y:2557.4;--h:695" aria-label="Kennesaw State University">
+    <section class="university-card" aria-label="Kennesaw State University">
       <div class="a h frame" style="--x:15;--y:14.5;--w:345;--h:656.6"></div>
       <img class="a fx-grow" data-trigger style="--x:30;--y:51.8;--w:315;--d:120ms" src="assets/img/ksu-logo.webp" alt="Kennesaw State University, College of Computing and Software Engineering, Department of Computer Science" loading="lazy">
       <img class="a fx-grow" data-trigger style="--x:30;--y:157;--w:315;--d:120ms" src="assets/img/grad-adult.webp" alt="Cesar con toga y birrete de Kennesaw State University" loading="lazy">
@@ -182,6 +194,11 @@
     </section>
 
   </main>
+
+  <footer class="invitation-footer">
+    <img src="assets/img/footer-street.webp" width="960" height="640" loading="lazy"
+         alt="Calle decorada con papel picado de colores">
+  </footer>
 
   <script src="main.js"></script>
 </body>

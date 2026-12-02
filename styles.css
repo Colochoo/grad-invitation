@@ -41,15 +41,20 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- Artboard + positioning helpers ---------- */
+.page, .invitation-footer {
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+
 .page {
   position: relative;
-  width: min(100%, 480px);
-  aspect-ratio: 375 / 3252.4;
-  margin: 0 auto;
   overflow: hidden;
   container-type: inline-size;
   --u: calc(100cqw / 375);   /* resolved by each child against .page's width */
 }
+.invitation-footer { padding-block-start: clamp(240px, 70vw, 400px); }
+.invitation-footer img { width: 100%; height: auto; }
+
 .a {
   position: absolute;
   left: calc(var(--x, 0) * var(--u));
@@ -59,6 +64,9 @@ button { font: inherit; color: inherit; }
 .a.h { height: calc(var(--h) * var(--u)); }
 img.a, video.a { height: auto; display: block; }
 .clip { overflow: hidden; }
+/* Smootherstep fade from the photo into the white card; fully clear for the last few units so no bottom edge shows */
+.fade-b { --fade: linear-gradient(to bottom, #000, rgba(0,0,0,1.000) calc(100% - 70.0 * var(--u)), rgba(0,0,0,0.991) calc(100% - 63.4 * var(--u)), rgba(0,0,0,0.942) calc(100% - 56.8 * var(--u)), rgba(0,0,0,0.837) calc(100% - 50.2 * var(--u)), rgba(0,0,0,0.683) calc(100% - 43.6 * var(--u)), rgba(0,0,0,0.500) calc(100% - 37.0 * var(--u)), rgba(0,0,0,0.317) calc(100% - 30.4 * var(--u)), rgba(0,0,0,0.163) calc(100% - 23.8 * var(--u)), rgba(0,0,0,0.058) calc(100% - 17.2 * var(--u)), rgba(0,0,0,0.009) calc(100% - 10.6 * var(--u)), rgba(0,0,0,0.000) calc(100% - 4.0 * var(--u)), transparent 100%);
+          -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 
 .t {
   margin: 0;
@@ -73,13 +81,125 @@ img.a, video.a { height: auto; display: block; }
 .frame { border: calc(1.58 * var(--u)) solid var(--gold); pointer-events: none; }
 .divider { fill: var(--gold); display: block; overflow: visible; pointer-events: none; }
 .paper { position: absolute; inset: 0; background: var(--paper); border-radius: calc(3 * var(--u)); }
-.line { background: var(--ink); }
 
 /* Hero "Class of 2026": script + serif share one baseline */
 .class-of { display: flex; justify-content: center; align-items: baseline; gap: calc(14 * var(--u)); }
 
-/* Details block: Canva draws a soft drop shadow under each value */
-.details .t { text-shadow: 0 .122em .52em rgba(0, 0, 0, .325); }
+/* Keep the existing artwork on its original artboard scale. */
+.invitation-intro {
+  position: relative;
+  margin-block-start: calc(700 * var(--u));
+  height: calc(1381.6 * var(--u));
+}
+.university-card {
+  position: relative;
+  margin-block-start: calc(12 * var(--u));
+  height: calc(695 * var(--u));
+}
+
+.celebration-details {
+  margin-block-start: calc(85.8 * var(--u));
+  padding: calc(24 * var(--u)) 0 calc(63 * var(--u));
+  color: #171717;
+}
+.celebration-heading {
+  margin: 0;
+  color: #90702f;
+  font: 500 calc(14 * var(--u)) / calc(17 * var(--u)) system-ui, sans-serif;
+  letter-spacing: calc(4.5 * var(--u));
+  text-align: center;
+  text-transform: uppercase;
+}
+.celebration-date {
+  display: grid;
+  gap: calc(5 * var(--u));
+  margin-block-start: calc(21 * var(--u));
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+}
+.celebration-month { font-size: calc(29 * var(--u)); line-height: calc(34 * var(--u)); }
+.celebration-day { font-size: calc(61 * var(--u)); line-height: calc(51 * var(--u)); }
+.celebration-info {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  margin-block-start: calc(26 * var(--u));
+  font-weight: 600;
+}
+.celebration-place {
+  margin: 0;
+  font-size: calc(19 * var(--u));
+  line-height: 1.15;
+  text-align: end;
+  text-transform: uppercase;
+}
+.celebration-time {
+  display: flex;
+  align-items: center;
+  min-height: calc(70 * var(--u));
+  padding-inline-start: calc(20 * var(--u));
+  border-inline-start: calc(2 * var(--u)) solid #b9984e;
+  font-size: calc(32 * var(--u));
+  line-height: .88;
+}
+
+.gift-note {
+  position: relative;
+  padding: calc(34 * var(--u)) calc(18 * var(--u)) calc(79 * var(--u));
+  background: linear-gradient(#f8f5ec, #fdfbf7);
+  color: #171717;
+  text-align: center;
+}
+.gift-divider {
+  position: absolute; inset: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  gap: calc(8 * var(--u));
+  color: #b9984e;
+  transform: translateY(-50%);
+}
+.gift-divider::before, .gift-divider::after {
+  content: "";
+  flex: 1;
+  height: calc(1.2 * var(--u));
+  background: currentColor;
+}
+.gift-divider::before { margin-inline-end: calc(5 * var(--u)); }
+.gift-divider::after { margin-inline-start: calc(5 * var(--u)); }
+.gift-divider span {
+  width: calc(9 * var(--u));
+  aspect-ratio: 1;
+  background: currentColor;
+  opacity: .8;
+  transform: rotate(45deg);
+}
+.gift-divider span:nth-child(2) { width: calc(15 * var(--u)); opacity: 1; }
+.gift-message {
+  margin: 0 0 calc(21 * var(--u));
+  font-size: calc(27 * var(--u));
+  font-style: italic;
+  font-weight: 600;
+  line-height: calc(34 * var(--u));
+}
+.gift-envelope {
+  position: relative;
+  width: calc(146 * var(--u));
+  aspect-ratio: 1176 / 784;
+  margin-inline: auto;
+  mix-blend-mode: multiply;
+}
+.gift-envelope img, .gift-envelope video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+}
+.gift-envelope video { opacity: 0; transition: opacity .2s ease; }
+.gift-envelope.is-playing video { opacity: 1; }
+.gift-envelope.is-playing { animation: gift-sway 6s ease-in-out infinite; }
+@keyframes gift-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(15deg); }
+  75% { transform: rotate(-15deg); }
+}
 
 /* Campus photo: top and bottom fade into the white page (Canva bakes this into the image) */
 .campus { background: #fff; overflow: hidden; }
@@ -124,10 +244,9 @@ img.a, video.a { height: auto; display: block; }
 @keyframes fade  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes blurIn{ from { opacity: 0; filter: blur(.2em); } to { opacity: 1; filter: blur(0); } }
 @keyframes wipe  { from { clip-path: inset(-1em 100% -1em -1em); } to { clip-path: inset(-1em -1em -1em -1em); } }
-@keyframes draw  { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { opacity: 1; clip-path: inset(0); } }
 @keyframes appear{ from { opacity: 0; } to { opacity: 1; } }
 
-.js .fx-grow, .js .fx-rise, .js .fx-draw, .js .ch, .js .tw { opacity: 0; }
+.js .fx-grow, .js .fx-rise, .js .ch, .js .tw { opacity: 0; }
 .js .fx-up { transform: translateY(100%); }
 .js .fx-wipe { clip-path: inset(-1em 100% -1em -1em); }
 
@@ -138,7 +257,6 @@ img.a, video.a { height: auto; display: block; }
 .is-in .ch                      { animation: blurIn var(--cd) ease-out var(--cdl) both; }
 .is-in .fx-up                   { animation: slideUp 1.6s var(--ease-out) var(--d, 300ms) both; }
 .is-in .fx-wipe                 { animation: wipe 1.45s var(--ease-out) var(--d, 0ms) both; }
-.is-in .fx-draw                 { animation: draw .5s var(--ease-out-cubic) var(--d, 0ms) both; }
 .is-in .tw, .is-in.tw           { animation: appear 1ms linear var(--cdl) both; }
 .is-in .tw                      { animation: appear 1ms linear var(--cdl) both; }
 
@@ -171,7 +289,10 @@ html:not(.js) .cover { display: none; }
 
 .cover-confetti { position: absolute; pointer-events: none; height: auto; }
 .cover-confetti--tl { width: calc(196 * var(--u)); left: calc(-8 * var(--u)); top: calc(-22 * var(--u)); }
-.cover-confetti--br { width: calc(170 * var(--u)); right: calc(-14 * var(--u)); bottom: calc(-10 * var(--u)); }
+.cover-confetti--br { width: calc(170 * var(--u)); right: calc(-14 * var(--u)); bottom: calc(-52.5 * var(--u)); }
+.cover-orchid { position: absolute; pointer-events: none; height: auto; }
+.cover-orchid--tr { width: calc(97.5 * var(--u)); right: calc(-2 * var(--u)); top: 0; }
+.cover-orchid--bl { width: calc(140 * var(--u)); left: calc(-3 * var(--u)); bottom: 0; }
 
 .falling-confetti {
   position: absolute; inset: 0; z-index: 6;
@@ -194,7 +315,7 @@ html:not(.js) .cover { display: none; }
 
 /* Title is pre-drawn SVG outlines of Pinyon Script, so its strokes can be traced:
    outline draws in, then the fill floods in (same technique as barillascolocho.com). */
-.cover-title { position: relative; margin: 0; line-height: 0; transition: opacity .35s ease; }
+.cover-title { position: relative; z-index: 7; margin: 0; line-height: 0; transition: opacity .35s ease; }
 .cover-title svg {
   width: calc(330 * var(--u)); height: auto; overflow: visible;
   filter: drop-shadow(calc(2 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .35));
@@ -285,11 +406,12 @@ html:not(.js) .cover { display: none; }
    Reduced motion: show everything, no movement.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .js .fx-grow, .js .fx-rise, .js .fx-draw, .js .ch, .js .tw, .js .fx-wipe, .js .fx-drift, .js .fx-up {
+  .js .fx-grow, .js .fx-rise, .js .ch, .js .tw, .js .fx-wipe, .js .fx-drift, .js .fx-up {
     opacity: 1 !important; animation: none !important; clip-path: none !important; filter: none !important; transform: none !important;
   }
-  .details .t { clip-path: none !important; }
   .env-seal img { animation: none; }
+  .gift-envelope { animation: none !important; }
+  .gift-envelope video { display: none; }
   .falling-confetti { display: none; }
   .cover-title path { animation: none; fill: currentColor; stroke-width: 0; stroke-dashoffset: 0; }
   .f-name path { animation: none; fill: currentColor; stroke-width: 1.4; stroke-dashoffset: 0; }
