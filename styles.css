@@ -20,8 +20,6 @@ img { display: block; max-width: none; }
 button { font: inherit; color: inherit; }
 
 /* ---------- Fonts (free stand-ins; see docs/reverse-engineering-plan.md §2) ---------- */
-.f-name  { font-family: "Michroma", "Arial", sans-serif; text-transform: uppercase; font-weight: 400;
-           -webkit-text-stroke: calc(.7 * var(--u)) currentColor; /* Pattanakarn Expanded is heavier than Michroma */ }
 .f-serif { font-family: "Ibarra Real Nova", "Times New Roman", serif; font-weight: 400; }
 .f-script{ font-family: "Pinyon Script", "Snell Roundhand", cursive; font-weight: 400; }
 .f-calli { font-family: "Corinthia", "Snell Roundhand", cursive; font-weight: 400; }
@@ -29,11 +27,24 @@ button { font: inherit; color: inherit; }
 .f-mono  { font-family: "Share Tech Mono", "Courier New", monospace; font-weight: 400; }
 .up { text-transform: uppercase; }
 
+/* Name: pre-drawn Michroma outlines (one weight only, so the final stroke adds the extra boldness).
+   Same trace-then-fill animation as the cover title. */
+.f-name svg { display: block; width: 100%; height: 100%; overflow: visible;
+              filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .3))
+                      drop-shadow(0 calc(5 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .22)); }
+.js .f-name path { fill: transparent; stroke: currentColor; stroke-width: .4; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: round; }
+.is-in .f-name path { animation: name-draw 3s ease-in-out forwards; }
+@keyframes name-draw {
+  0%   { stroke-dashoffset: 1; }
+  60%  { fill: transparent; stroke-width: .3; }
+  100% { fill: currentColor; stroke-width: 1.4; stroke-dashoffset: 0; }
+}
+
 /* ---------- Artboard + positioning helpers ---------- */
 .page {
   position: relative;
   width: min(100%, 480px);
-  aspect-ratio: 375 / 2875;
+  aspect-ratio: 375 / 3252.4;
   margin: 0 auto;
   overflow: hidden;
   container-type: inline-size;
@@ -46,7 +57,7 @@ button { font: inherit; color: inherit; }
   width: calc(var(--w, 375) * var(--u));
 }
 .a.h { height: calc(var(--h) * var(--u)); }
-img.a { height: auto; }
+img.a, video.a { height: auto; display: block; }
 .clip { overflow: hidden; }
 
 .t {
@@ -60,7 +71,7 @@ img.a { height: auto; }
 .t > [style*="--fs"] { font-size: calc(var(--fs) * var(--u)); }
 
 .frame { border: calc(1.58 * var(--u)) solid var(--gold); pointer-events: none; }
-.frame--thin { border-width: calc(1.1 * var(--u)); }
+.divider { fill: var(--gold); display: block; overflow: visible; pointer-events: none; }
 .paper { position: absolute; inset: 0; background: var(--paper); border-radius: calc(3 * var(--u)); }
 .line { background: var(--ink); }
 
@@ -72,9 +83,19 @@ img.a { height: auto; }
 
 /* Campus photo: top and bottom fade into the white page (Canva bakes this into the image) */
 .campus { background: #fff; overflow: hidden; }
-.campus img {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 3%, #000 22%, #000 76%, transparent 97%);
-          mask-image: linear-gradient(to bottom, transparent 0%, transparent 3%, #000 22%, #000 76%, transparent 97%);
+/* smootherstep fade: 18% at the top so the sky melts into the white, 14% at the bottom so the dark gown dissolves gradually */
+.campus-photo {
+  --fade: linear-gradient(to bottom, rgba(0,0,0,0.000) 0.00%, rgba(0,0,0,0.005) 1.50%, rgba(0,0,0,0.035) 3.00%, rgba(0,0,0,0.104) 4.50%, rgba(0,0,0,0.210) 6.00%, rgba(0,0,0,0.347) 7.50%, rgba(0,0,0,0.500) 9.00%, rgba(0,0,0,0.653) 10.50%, rgba(0,0,0,0.790) 12.00%, rgba(0,0,0,0.896) 13.50%, rgba(0,0,0,0.965) 15.00%, rgba(0,0,0,0.995) 16.50%, rgba(0,0,0,1.000) 18.00%, rgba(0,0,0,1.000) 86.00%, rgba(0,0,0,0.995) 87.17%, rgba(0,0,0,0.965) 88.33%, rgba(0,0,0,0.896) 89.50%, rgba(0,0,0,0.790) 90.67%, rgba(0,0,0,0.653) 91.83%, rgba(0,0,0,0.500) 93.00%, rgba(0,0,0,0.347) 94.17%, rgba(0,0,0,0.210) 95.33%, rgba(0,0,0,0.104) 96.50%, rgba(0,0,0,0.035) 97.67%, rgba(0,0,0,0.005) 98.83%, rgba(0,0,0,0.000) 100.00%);
+  -webkit-mask-image: var(--fade);
+          mask-image: var(--fade);
+}
+/* Tree overlay, sitting between two copies of the photo: the tree rises from behind
+   the photo's own foreground (a second copy of the photo, masked to the lower band), so
+   the trunk is hidden naturally instead of being faded or cut. Canopy stays above the top fade. */
+.campus-front {
+  --band: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.000) 52.1%, rgba(0,0,0,0.074) 53.5%, rgba(0,0,0,0.259) 54.9%, rgba(0,0,0,0.500) 56.3%, rgba(0,0,0,0.741) 57.7%, rgba(0,0,0,0.926) 59.1%, rgba(0,0,0,1.000) 60.5%, rgba(0,0,0,1.000) 71.6%, rgba(0,0,0,0.926) 72.7%, rgba(0,0,0,0.741) 73.8%, rgba(0,0,0,0.500) 74.8%, rgba(0,0,0,0.259) 75.9%, rgba(0,0,0,0.074) 77.0%, rgba(0,0,0,0.000) 78.1%, transparent 100%);
+  -webkit-mask-image: var(--band);
+          mask-image: var(--band);
 }
 
 /* Screen-reader copy of split text */
@@ -99,6 +120,7 @@ img.a { height: auto; }
 }
 @keyframes rise  { from { opacity: 0; transform: translateY(calc(80 * var(--u))); } to { opacity: 1; transform: none; } }
 @keyframes drift { from { transform: translateX(calc(-40 * var(--u))); } to { transform: none; } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fade  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes blurIn{ from { opacity: 0; filter: blur(.2em); } to { opacity: 1; filter: blur(0); } }
 @keyframes wipe  { from { clip-path: inset(-1em 100% -1em -1em); } to { clip-path: inset(-1em -1em -1em -1em); } }
@@ -106,6 +128,7 @@ img.a { height: auto; }
 @keyframes appear{ from { opacity: 0; } to { opacity: 1; } }
 
 .js .fx-grow, .js .fx-rise, .js .fx-draw, .js .ch, .js .tw { opacity: 0; }
+.js .fx-up { transform: translateY(100%); }
 .js .fx-wipe { clip-path: inset(-1em 100% -1em -1em); }
 
 .is-in .fx-grow, .is-in.fx-grow { animation: grow 4s var(--d, 0ms) both; }
@@ -113,6 +136,7 @@ img.a { height: auto; }
 .is-in .fx-drift,.is-in.fx-drift{ animation: drift var(--dur, 2.5s) var(--ease-out) var(--d, 0ms) both; }
 .is-in.fx-drift.fx-fade         { animation: drift var(--dur) var(--ease-out) var(--d) both, fade .4s ease-out var(--d) both; }
 .is-in .ch                      { animation: blurIn var(--cd) ease-out var(--cdl) both; }
+.is-in .fx-up                   { animation: slideUp 1.6s var(--ease-out) var(--d, 300ms) both; }
 .is-in .fx-wipe                 { animation: wipe 1.45s var(--ease-out) var(--d, 0ms) both; }
 .is-in .fx-draw                 { animation: draw .5s var(--ease-out-cubic) var(--d, 0ms) both; }
 .is-in .tw, .is-in.tw           { animation: appear 1ms linear var(--cdl) both; }
@@ -143,20 +167,48 @@ html:not(.js) .cover { display: none; }
   transition: opacity .6s ease;
 }
 .fonts-ready .cover-inner { opacity: 1; }
+.is-white .cover-inner { visibility: hidden; opacity: 0; transition: none; }
 
 .cover-confetti { position: absolute; pointer-events: none; height: auto; }
 .cover-confetti--tl { width: calc(196 * var(--u)); left: calc(-8 * var(--u)); top: calc(-22 * var(--u)); }
 .cover-confetti--br { width: calc(170 * var(--u)); right: calc(-14 * var(--u)); bottom: calc(-10 * var(--u)); }
 
-.cover-title {
-  position: relative;
-  margin: 0;
-  font-family: "Pinyon Script", "Snell Roundhand", cursive;
-  font-weight: 400;
-  font-size: calc(58 * var(--u));
-  line-height: 1.2;
-  white-space: nowrap;
-  transition: opacity .35s ease;
+.falling-confetti {
+  position: absolute; inset: 0; z-index: 6;
+  overflow: hidden; pointer-events: none;
+}
+.is-white .falling-confetti { visibility: hidden; }
+.confetti-particle {
+  position: absolute; top: 0;
+  background: var(--gold); opacity: .9;
+  animation: confetti-fall linear infinite;
+}
+.confetti-particle--black { background: #171717; }
+.confetti-particle--yellow { background: #edc651; }
+.confetti-particle--round { border-radius: 50%; }
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -24px, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--sway), 50dvh, 0) rotate(360deg); }
+  100% { transform: translate3d(var(--drift), calc(100dvh + 40px), 0) rotate(720deg); }
+}
+
+/* Title is pre-drawn SVG outlines of Pinyon Script, so its strokes can be traced:
+   outline draws in, then the fill floods in (same technique as barillascolocho.com). */
+.cover-title { position: relative; margin: 0; line-height: 0; transition: opacity .35s ease; }
+.cover-title svg {
+  width: calc(330 * var(--u)); height: auto; overflow: visible;
+  filter: drop-shadow(calc(2 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .35));
+}
+.cover-title path {
+  fill: transparent;
+  stroke: currentColor; stroke-width: .5;
+  stroke-dasharray: 1; stroke-dashoffset: 1;   /* pathLength="1" → whole outline */
+}
+.fonts-ready .cover-title path { animation: title-draw 3s ease-in-out forwards; }
+@keyframes title-draw {
+  0%   { stroke-dashoffset: 1; }
+  60%  { fill: transparent; stroke-width: .2; }
+  100% { fill: currentColor; stroke-width: 0; stroke-dashoffset: 0; }
 }
 .is-opening .cover-title { opacity: 0; }
 
@@ -205,7 +257,7 @@ html:not(.js) .cover { display: none; }
   position: absolute; left: -50%; top: -50%; width: 200%; height: 200%;
   overflow: visible; pointer-events: none;
   font-family: "Ibarra Real Nova", "Times New Roman", serif;
-  font-size: 13.5px; letter-spacing: .06em; fill: var(--ink);
+  font-size: 13.5px; font-weight: 700; letter-spacing: .06em; fill: var(--ink);
 }
 @keyframes seal-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
@@ -214,15 +266,32 @@ html:not(.js) .cover { display: none; }
 .is-opening .env-flap { transition: transform .9s cubic-bezier(.45, 0, .2, 1) .3s; transform: perspective(calc(1400 * var(--u))) rotateX(0deg); }
 .is-flap-open .env-flap { z-index: 1; }
 .is-flap-open .env-paper { transition: transform .75s var(--ease-out-cubic); transform: translateY(-48%); }
+.is-flipping .env-paper { visibility: hidden; }
+
+/* The raised letter becomes a fixed sheet so its final size can cover any viewport. */
+.paper-transition {
+  position: fixed; z-index: 20; pointer-events: none;
+  transform-origin: center; transform-style: preserve-3d;
+}
+.paper-transition-face {
+  position: absolute; inset: 0; border-radius: 2px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+.paper-transition-face--back { background: #fff; transform: rotateX(180deg); }
 
 /* ==========================================================================
    Reduced motion: show everything, no movement.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .js .fx-grow, .js .fx-rise, .js .fx-draw, .js .ch, .js .tw, .js .fx-wipe, .js .fx-drift {
+  .js .fx-grow, .js .fx-rise, .js .fx-draw, .js .ch, .js .tw, .js .fx-wipe, .js .fx-drift, .js .fx-up {
     opacity: 1 !important; animation: none !important; clip-path: none !important; filter: none !important; transform: none !important;
   }
   .details .t { clip-path: none !important; }
   .env-seal img { animation: none; }
+  .falling-confetti { display: none; }
+  .cover-title path { animation: none; fill: currentColor; stroke-width: 0; stroke-dashoffset: 0; }
+  .f-name path { animation: none; fill: currentColor; stroke-width: 1.4; stroke-dashoffset: 0; }
   .cover, .cover-inner, .is-opening .env-seal, .is-opening .env-flap, .is-flap-open .env-paper { transition: none !important; }
 }

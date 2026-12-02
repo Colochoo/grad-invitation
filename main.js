@@ -80,14 +80,54 @@
 
   function revealInvitation() {
     window.scrollTo(0, 0);
+    heroVideo.currentTime = 0;
     document.getElementById('hero').classList.add('is-in');
     startObserving();
+  }
+
+  /* ---------- Hero video ----------
+     Loops while on screen, pauses off screen. The poster (grad-child.webp)
+     covers slow connections and reduced-motion users. */
+  const heroVideo = document.getElementById('grad-video');
+  if (reduceMotion) {
+    heroVideo.removeAttribute('autoplay');
+    heroVideo.pause();
+  } else if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) heroVideo.play().catch(() => {});
+      else heroVideo.pause();
+    }, { threshold: 0.25 }).observe(heroVideo);
   }
 
   /* ---------- Opening screen ---------- */
   const cover = document.getElementById('cover');
   const openBtn = document.getElementById('open-invite');
+  const paper = cover.querySelector('.env-paper');
+  const invitation = document.getElementById('invitation');
   root.classList.add('cover-open');
+
+  if (!reduceMotion) {
+    const confetti = document.getElementById('falling-confetti');
+    const pieces = document.createDocumentFragment();
+    for (let i = 0; i < 54; i++) {
+      const piece = document.createElement('span');
+      const size = 3 + Math.random() * 5;
+      const duration = 4 + Math.random() * 4;
+      piece.className = 'confetti-particle';
+      if (i % 4 === 0) piece.classList.add('confetti-particle--black');
+      else if (i % 4 === 1) piece.classList.add('confetti-particle--yellow');
+      if (i % 5 === 0) piece.classList.add('confetti-particle--round');
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.width = `${size}px`;
+      piece.style.height = `${i % 5 === 0 ? size : size * (1.5 + Math.random())}px`;
+      piece.style.animationDuration = `${duration}s`;
+      piece.style.animationDelay = `${-Math.random() * duration}s`;
+      piece.style.setProperty('--sway', `${(Math.random() - .5) * 60}px`);
+      piece.style.setProperty('--drift', `${(Math.random() - .5) * 90}px`);
+      pieces.append(piece);
+    }
+    confetti.append(pieces);
+  }
 
   // Show the cover once its fonts are in (or after 2.5 s, whichever first).
   const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
@@ -97,23 +137,59 @@
   function closeCover() {
     root.classList.remove('cover-open');
     cover.remove();
+    invitation.focus({ preventScroll: true });
   }
 
-  openBtn.addEventListener('click', () => {
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function flipPaper() {
+    const rect = paper.getBoundingClientRect();
+    const sheet = document.createElement('div');
+    sheet.className = 'paper-transition';
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.style.left = `${rect.left}px`;
+    sheet.style.top = `${rect.top}px`;
+    sheet.style.width = `${rect.width}px`;
+    sheet.style.height = `${rect.height}px`;
+    sheet.innerHTML = '<span class="paper-transition-face"></span><span class="paper-transition-face paper-transition-face--back"></span>';
+    cover.append(sheet);
+    cover.classList.add('is-flipping');
+
+    const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+    const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
+    const scale = Math.max((window.innerWidth + 64) / rect.width, (window.innerHeight + 64) / rect.height);
+    try {
+      if (sheet.animate) {
+        await sheet.animate([
+          { transform: 'translate3d(0, 0, 0) perspective(1200px) rotateX(0deg) scale(1)' },
+          { transform: `translate3d(${dx}px, ${dy}px, 0) perspective(1200px) rotateX(180deg) scale(${scale})` }
+        ], { duration: 1100, easing: 'cubic-bezier(.32, .02, .2, 1)', fill: 'forwards' }).finished;
+      }
+    } catch (_) {
+      // If the animation is interrupted, the white scene can still continue.
+    } finally {
+      cover.classList.add('is-white');
+      sheet.remove();
+    }
+  }
+
+  openBtn.addEventListener('click', async () => {
     openBtn.disabled = true;
     if (reduceMotion) {
-      closeCover();
       revealInvitation();
+      closeCover();
       return;
     }
     // seal pops (0–450 ms) → flap opens (300–1200) → letter rises (1150–1900)
-    // → cover fades out (1900–2600) while the hero starts animating.
+    // → letter flips forward to white → invitation.
     cover.classList.add('is-opening');
     setTimeout(() => cover.classList.add('is-flap-open'), 750);
-    setTimeout(() => {
-      cover.classList.add('is-closing');
-      revealInvitation();
-    }, 1900);
-    setTimeout(closeCover, 2650);
+    await pause(1900);
+    await flipPaper();
+    await pause(260);
+    revealInvitation();
+    cover.classList.add('is-closing');
+    await pause(700);
+    closeCover();
   }, { once: true });
 })();
