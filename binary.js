@@ -53,7 +53,7 @@ export async function startBinarySweep() {
   function paint() {
     // The portrait reaches the top in the supplied reference. Keep the code
     // within a shallow upper band even after the visitor scrolls farther down.
-    const bandHeight = height * .15;
+    const bandHeight = height * .10;
     const depth = Math.min(bandHeight, Math.max(0, 32 - portrait.getBoundingClientRect().top));
     if (!source || depth <= 0) {
       overlay.style.display = 'none';
