@@ -60,8 +60,28 @@ button { font: inherit; color: inherit; }
   container-type: inline-size;
   --u: calc(100cqw / 375);   /* resolved by each child against .page's width */
 }
-.invitation-footer { padding-block-start: clamp(240px, 70vw, 400px); }
+.invitation-footer { position: relative; padding-block-start: clamp(240px, 70vw, 400px); }
 .invitation-footer video { display: block; width: 100%; height: auto; }
+.sound-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  background: rgba(23, 23, 23, .55);
+  color: #fff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.sound-toggle svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: currentColor; }
+.sound-toggle .i-on, .sound-toggle[aria-pressed="true"] .i-off { display: none; }
+.sound-toggle[aria-pressed="true"] .i-on { display: block; }
 
 .a {
   position: absolute;
@@ -426,6 +446,7 @@ html:not(.js) .cover { display: none; }
   .env-seal img { animation: none; }
   .gift-envelope, .float { animation: none !important; }
   .gift-envelope video { display: none; }
+  .sound-toggle { display: none; }
   .falling-confetti { display: none; }
   .cover-title path { animation: none; fill: currentColor; stroke-width: 0; stroke-dashoffset: 0; }
   .f-name path { animation: none; fill: currentColor; stroke-width: 1.4; stroke-dashoffset: 0; }

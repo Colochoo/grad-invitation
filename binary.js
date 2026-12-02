@@ -62,12 +62,21 @@ export async function startBinarySweep() {
 
     const artRect = art.getBoundingClientRect();
     const sourceY = -artRect.top;
+    const bend = Math.min(22, depth * .30);
+    const now = performance.now();
+    const wavePhase = 2 * Math.PI * now / 5000;
+    const edgeAt = (x) => depth - bend + bend * Math.sin(2 * Math.PI * x / width - wavePhase);
+    const feather = Math.min(18, depth * .45);
     overlay.style.left = `${artRect.left}px`;
     overlay.style.display = 'block';
     output.clearRect(0, 0, width, height);
     output.save();
     output.beginPath();
-    output.rect(0, 0, width, depth);
+    output.moveTo(0, 0);
+    output.lineTo(width, 0);
+    for (let x = width; x >= 0; x -= 4) output.lineTo(x, edgeAt(x));
+    output.lineTo(0, edgeAt(0));
+    output.closePath();
     output.clip();
     output.fillStyle = '#fff';
     output.fillRect(0, 0, width, depth);
@@ -82,7 +91,6 @@ export async function startBinarySweep() {
         0, destTop, width, cropHeight);
     }
 
-    let movingVideo = false;
     for (const video of videos) {
       if (video.paused || video.readyState < 2) continue;
       if (video === videos[1] && !video.parentElement.classList.contains('is-playing')) continue;
@@ -97,7 +105,6 @@ export async function startBinarySweep() {
       }
       try {
         sampleContext.drawImage(video, rect.left - artRect.left, rect.top, rect.width, rect.height);
-        movingVideo = true;
       } catch (_) {
         // A video frame may not yet be available; the captured poster remains.
       }
@@ -108,6 +115,7 @@ export async function startBinarySweep() {
     const pitch = Math.max(6, width / 55);
     const firstRow = Math.floor(sourceY / pitch);
     const lastRow = Math.ceil((sourceY + depth) / pitch);
+    const phase = Math.floor(now / 150);
     output.textAlign = 'center';
     output.textBaseline = 'middle';
     for (let row = firstRow; row <= lastRow; row++) {
@@ -128,24 +136,33 @@ export async function startBinarySweep() {
           if (value > darkest) darkest = value;
         }
         const darkness = darkest * .7 + (sum / ((x1 - x0) * (y1 - y0))) * .3;
+        if (darkness < .06) continue;
         const random = hash(column, row) / 4294967296;
-        const density = Math.min(1, darkness * 1.35 + .025);
+        const density = Math.min(1, darkness * 1.35);
         if (random > density) continue;
-        const strength = darkness < .06 ? .08 : Math.min(.95, .18 + darkness * .82);
+        const strength = Math.min(.95, .18 + darkness * .82);
+        const fontSize = Math.round(pitch * (.62 + darkness * .48));
+        // Keep full glyphs clear of the moving edge; clipped glyphs look like dots.
+        if (y + fontSize * .6 >= edgeAt(x) - feather * .5) continue;
         output.fillStyle = `rgba(15, 15, 15, ${strength})`;
-        output.font = `${Math.round(pitch * (.62 + darkness * .48))}px "Share Tech Mono", monospace`;
-        output.fillText(hash(column + 11, row) & 1 ? '1' : '0', x, y);
+        output.font = `${fontSize}px "Share Tech Mono", monospace`;
+        const bit = (hash(column + 11, row) & 1)
+          ^ Number(hash(column + phase * 13, row + phase * 17) % 5 === 0);
+        output.fillText(bit ? '1' : '0', x, y);
       }
     }
-    const fadeStart = Math.max(0, depth - 32);
-    const fade = output.createLinearGradient(0, fadeStart, 0, depth);
-    fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    fade.addColorStop(1, 'rgba(0, 0, 0, 1)');
+    // Fade along the same curved boundary so the transition does not flatten out.
     output.globalCompositeOperation = 'destination-out';
-    output.fillStyle = fade;
-    output.fillRect(0, fadeStart, width, depth - fadeStart);
+    for (let x = 0; x < width; x++) {
+      const edge = edgeAt(x + .5);
+      const fade = output.createLinearGradient(0, Math.max(0, edge - feather), 0, edge);
+      fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      fade.addColorStop(1, 'rgba(0, 0, 0, 1)');
+      output.fillStyle = fade;
+      output.fillRect(x, Math.max(0, edge - feather), 1, Math.min(feather, edge));
+    }
     output.restore();
-    return movingVideo && document.visibilityState === 'visible';
+    return document.visibilityState === 'visible';
   }
 
   function schedule() {
@@ -155,7 +172,7 @@ export async function startBinarySweep() {
 
   function tick(time) {
     frame = 0;
-    if (dirty || time - lastPaint >= 90) {
+    if (dirty || time - lastPaint >= 50) {
       dirty = false;
       lastPaint = time;
       if (paint()) frame = requestAnimationFrame(tick);

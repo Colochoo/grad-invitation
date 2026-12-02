@@ -118,6 +118,15 @@
     footerVideo.play().catch(() => {});
   }
 
+  /* Footer sound: the video autoplays muted; this button (a user gesture) unmutes it. */
+  const soundBtn = document.getElementById('footer-sound');
+  soundBtn.addEventListener('click', () => {
+    footerVideo.muted = !footerVideo.muted;
+    if (!footerVideo.muted) footerVideo.play().catch(() => {});
+    soundBtn.setAttribute('aria-pressed', String(!footerVideo.muted));
+    soundBtn.setAttribute('aria-label', footerVideo.muted ? 'Activar sonido' : 'Silenciar');
+  });
+
   /* ---------- Opening screen ---------- */
   const cover = document.getElementById('cover');
   const openBtn = document.getElementById('open-invite');
