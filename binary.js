@@ -3,6 +3,12 @@ import html2canvas from './assets/vendor/html2canvas.esm.js';
 // The source is a still rendering of the invitation. Playing video frames are
 // drawn over it before the visible strip is translated into 0s and 1s.
 export async function startBinarySweep() {
+  const minBand = .09;
+  const maxBand = .12;
+  // Some iPhone in-app browsers start fixed elements below the status bar /
+  // Dynamic Island while the page still draws behind it. The canvas reaches this
+  // far above the viewport (off-screen elsewhere) so the band always covers it.
+  const overscan = 96;
   const art = document.getElementById('invitation-art');
   const portrait = document.querySelector('#hero .fade-b');
   const videos = [document.getElementById('grad-video'), document.getElementById('gift-video')];
@@ -14,7 +20,9 @@ export async function startBinarySweep() {
   const output = overlay.getContext('2d');
   const sample = document.createElement('canvas');
   const sampleContext = sample.getContext('2d', { willReadFrequently: true });
-  if (!output || !sampleContext) {
+  const fadeMask = document.createElement('canvas');
+  const fadeContext = fadeMask.getContext('2d');
+  if (!output || !sampleContext || !fadeContext) {
     overlay.remove();
     return;
   }
@@ -22,6 +30,7 @@ export async function startBinarySweep() {
   let source;
   let width = 0;
   let height = 0;
+  let pixelRatio = 1;
   let captureVersion = 0;
   let frame = 0;
   let lastPaint = 0;
@@ -34,15 +43,19 @@ export async function startBinarySweep() {
     const widthChanged = nextWidth !== width;
     width = nextWidth;
     height = window.innerHeight;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     overlay.style.left = `${rect.left}px`;
+    overlay.style.top = `${-overscan}px`;
     overlay.style.width = `${width}px`;
-    overlay.style.height = `${height}px`;
+    overlay.style.height = `${height + overscan}px`;
     overlay.width = Math.round(width * pixelRatio);
-    overlay.height = Math.round(height * pixelRatio);
-    output.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    overlay.height = Math.round((height + overscan) * pixelRatio);
+    // Drawing coordinates keep y = 0 at the viewport top; the overscan is y < 0.
+    output.setTransform(pixelRatio, 0, 0, pixelRatio, 0, overscan * pixelRatio);
     sample.width = width;
     sample.height = height;
+    fadeMask.width = overlay.width;
+    fadeMask.height = Math.ceil((height * maxBand + overscan) * pixelRatio);
     return widthChanged;
   }
 
@@ -50,11 +63,16 @@ export async function startBinarySweep() {
     return (Math.imul(column + 1, 73856093) ^ Math.imul(row + 1, 19349663)) >>> 0;
   }
 
+  function waveLimit(time) {
+    const progress = (1 + Math.sin(2 * Math.PI * time / 6000)) / 2;
+    return height * (minBand + (maxBand - minBand) * progress);
+  }
+
   function paint() {
     // The portrait reaches the top in the supplied reference. Keep the code
     // within a shallow upper band even after the visitor scrolls farther down.
-    const bandHeight = height * .10;
-    const depth = Math.min(bandHeight, Math.max(0, 32 - portrait.getBoundingClientRect().top));
+    const now = performance.now();
+    const depth = Math.min(waveLimit(now), Math.max(0, 32 - portrait.getBoundingClientRect().top));
     if (!source || depth <= 0) {
       overlay.style.display = 'none';
       return false;
@@ -63,23 +81,15 @@ export async function startBinarySweep() {
     const artRect = art.getBoundingClientRect();
     const sourceY = -artRect.top;
     const bend = Math.min(22, depth * .30);
-    const now = performance.now();
     const wavePhase = 2 * Math.PI * now / 5000;
     const edgeAt = (x) => depth - bend + bend * Math.sin(2 * Math.PI * x / width - wavePhase);
-    const feather = Math.min(18, depth * .45);
+    const feather = Math.min(30, depth * .45);
     overlay.style.left = `${artRect.left}px`;
     overlay.style.display = 'block';
-    output.clearRect(0, 0, width, height);
+    output.clearRect(0, -overscan, width, height + overscan);
     output.save();
-    output.beginPath();
-    output.moveTo(0, 0);
-    output.lineTo(width, 0);
-    for (let x = width; x >= 0; x -= 4) output.lineTo(x, edgeAt(x));
-    output.lineTo(0, edgeAt(0));
-    output.closePath();
-    output.clip();
     output.fillStyle = '#fff';
-    output.fillRect(0, 0, width, depth);
+    output.fillRect(0, -overscan, width, depth + overscan);
 
     sampleContext.fillStyle = '#fff';
     sampleContext.fillRect(0, 0, width, height);
@@ -151,16 +161,27 @@ export async function startBinarySweep() {
         output.fillText(bit ? '1' : '0', x, y);
       }
     }
-    // Fade along the same curved boundary so the transition does not flatten out.
-    output.globalCompositeOperation = 'destination-out';
-    for (let x = 0; x < width; x++) {
-      const edge = edgeAt(x + .5);
-      const fade = output.createLinearGradient(0, Math.max(0, edge - feather), 0, edge);
-      fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      fade.addColorStop(1, 'rgba(0, 0, 0, 1)');
-      output.fillStyle = fade;
-      output.fillRect(x, Math.max(0, edge - feather), 1, Math.min(feather, edge));
+    // One pixel-aligned mask owns both the wave shape and its fade. Separate
+    // clipping and fade passes left white fringe pixels along the moving edge.
+    const mask = fadeContext.createImageData(fadeMask.width, fadeMask.height);
+    for (let px = 0; px < fadeMask.width; px++) {
+      const edge = edgeAt((px + .5) / pixelRatio) - 1;
+      for (let py = 0; py < fadeMask.height; py++) {
+        const distance = (edge - ((py + .5) / pixelRatio - overscan)) / feather;
+        if (distance <= 0) continue;
+        const t = Math.min(1, distance);
+        const alpha = Math.round(255 * t * t * (3 - 2 * t));
+        const index = (py * fadeMask.width + px) * 4;
+        mask.data[index] = 255;
+        mask.data[index + 1] = 255;
+        mask.data[index + 2] = 255;
+        mask.data[index + 3] = alpha;
+      }
     }
+    fadeContext.putImageData(mask, 0, 0);
+    output.globalCompositeOperation = 'destination-in';
+    output.drawImage(fadeMask, 0, 0, fadeMask.width, fadeMask.height,
+      0, -overscan, width, fadeMask.height / pixelRatio);
     output.restore();
     return document.visibilityState === 'visible';
   }
@@ -189,7 +210,16 @@ export async function startBinarySweep() {
     try {
       const images = [...art.querySelectorAll('img')];
       images.forEach((image) => { image.loading = 'eager'; });
-      await Promise.all([document.fonts.ready, ...images.map((image) => image.decode().catch(() => {}))]);
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      const imageReady = (image) => {
+        if (image.decode) return image.decode().catch(() => {});
+        if (image.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          image.addEventListener('load', resolve, { once: true });
+          image.addEventListener('error', resolve, { once: true });
+        });
+      };
+      await Promise.all([fontsReady, ...images.map(imageReady)]);
       const captured = await html2canvas(art, {
         backgroundColor: '#fff',
         scale: 1,

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found · Class of 2026</title>
+  <meta name="description" content="Oops! Wrong classroom. The celebration is still waiting for you.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="/assets/icon-96.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400..700&family=Marcellus&family=Pinyon+Script&display=swap">
+  <!-- Self-contained and root-relative so it renders on any unknown path (/foo/bar). -->
+  <style>
+    :root {
+      --gold: #c0932a;
+      --ink: #0d0d0d;
+      /* Layout unit: the card width, capped so desktop keeps the poster proportions. */
+      --w: min(100vw, 560px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #fff; color: var(--ink); }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: "Ibarra Real Nova", "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    img { display: block; max-width: none; }
+
+    .frame {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: calc(var(--w) * .075) 0 calc(var(--w) * .07);
+      overflow: hidden;
+    }
+    /* Thin gold border, inset from the edge of the viewport. */
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+             max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      border: 2px solid var(--gold);
+      pointer-events: none;
+    }
+    .orchid {
+      position: absolute;
+      left: max(10px, env(safe-area-inset-left) + 2px);
+      bottom: max(10px, env(safe-area-inset-bottom) + 2px);
+      width: calc(var(--w) * .32);
+      mix-blend-mode: multiply;   /* drops the paper-white of the cropped artwork */
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--w) * .04);
+      width: min(100%, 560px);
+      min-height: calc(100dvh - var(--w) * .145);
+      margin: 0 auto;
+      padding-inline: calc(var(--w) * .06);
+      text-align: center;
+    }
+
+    .seal { width: calc(var(--w) * .2); height: auto; mix-blend-mode: multiply; }
+
+    .eyebrow {
+      display: flex; align-items: center; justify-content: center;
+      gap: calc(var(--w) * .035);
+      width: 100%;
+      margin: calc(var(--w) * .035) 0 0;
+      font-family: "Marcellus", "Times New Roman", serif;
+      font-size: calc(var(--w) * .031);
+      letter-spacing: .36em;
+      text-indent: .36em;
+      white-space: nowrap;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ""; flex: 0 1 calc(var(--w) * .1); height: 1px; background: var(--gold);
+    }
+
+    .art { width: calc(var(--w) * .67); height: auto; margin-top: calc(var(--w) * .02); }
+
+    h1 {
+      margin: 0;
+      font-family: "Pinyon Script", "Snell Roundhand", cursive;
+      font-weight: 400;
+      font-size: calc(var(--w) * .1);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .lead {
+      margin: calc(var(--w) * .01) 0 0;
+      font-size: calc(var(--w) * .0385);
+      line-height: 1.45;
+    }
+
+    .back {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: calc(var(--w) * .035);
+      min-width: calc(var(--w) * .57);
+      padding: calc(var(--w) * .03) calc(var(--w) * .05);
+      border: calc(var(--w) * .004 + 1px) solid var(--gold);
+      border-radius: calc(var(--w) * .016);
+      background: linear-gradient(#1a1a1a, #000);
+      box-shadow: inset 0 0 0 calc(var(--w) * .0035) rgba(0, 0, 0, .9), 0 6px 18px rgba(0, 0, 0, .18);
+      color: #fff;
+      font: 500 calc(var(--w) * .042)/1 "Ibarra Real Nova", "Times New Roman", serif;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s;
+    }
+    .back svg { width: 1.2em; height: 1.2em; flex: none; transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+    .back:hover svg, .back:focus-visible svg { transform: translateX(-4px); }
+    .back:active { transform: scale(.98); }
+    .back:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    .ornament {
+      display: flex; align-items: center; justify-content: center;
+      gap: calc(var(--w) * .014);
+      width: 100%;
+      margin: calc(var(--w) * .01) 0 0;
+    }
+    .ornament::before, .ornament::after {
+      content: ""; flex: 0 1 calc(var(--w) * .15); height: 1px; background: var(--gold);
+    }
+    .ornament svg { width: calc(var(--w) * .026); height: auto; fill: var(--gold); }
+    .sign {
+      margin: calc(var(--w) * .02) 0 0;
+      font-family: "Marcellus", "Times New Roman", serif;
+      font-size: calc(var(--w) * .0205);
+      letter-spacing: .22em;
+      text-indent: .22em;
+      text-transform: uppercase;
+    }
+
+    .group { display: flex; flex-direction: column; align-items: center; gap: calc(var(--w) * .035); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rise { animation: rise .9s cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d, 0s); }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <img class="orchid" src="/assets/img/orchid-gold-corner.webp" alt="" width="331" height="231">
+
+    <main>
+      <div class="group">
+        <img class="seal rise" src="/assets/img/seal-class-2026.webp" alt="Kennesaw State University, Class of 2026" width="218" height="214">
+        <p class="eyebrow rise" style="--d:.1s">CLASS OF 2026</p>
+      </div>
+
+      <img class="art rise" style="--d:.2s" src="/assets/img/404-art.webp" alt="404, with a navy graduation cap resting on the zero" width="1219" height="801">
+
+      <div class="group">
+        <h1 class="rise" style="--d:.3s">Oops! Wrong classroom.</h1>
+        <p class="lead rise" style="--d:.4s">Looks like this page took a little detour.<br>The celebration is still waiting for you.</p>
+      </div>
+
+      <a class="back rise" style="--d:.5s" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+        Back to the invitation
+      </a>
+
+      <div class="group">
+        <div class="ornament" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M10 0c.6 5.6 4.4 9.4 10 10-5.6.6-9.4 4.4-10 10C9.4 14.4 5.6 10.6 0 10 5.6 9.4 9.4 5.6 10 0Z"/></svg>
+        </div>
+        <p class="sign">Cesar Arevalo Colocho · Class of 2026</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

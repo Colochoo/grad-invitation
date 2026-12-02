@@ -1,4 +1,6 @@
-// Grad invitation — opening screen, text splitting and scroll-triggered animations.
+// Grad invitation — opening screen, text splitting, scroll-triggered animations and music.
+import { createMusic } from './music.js';
+
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,11 +80,57 @@
     targets.forEach((t) => io.observe(t));
   }
 
+  /* ---------- Music ----------
+     Part 1 starts when the invitation is opened (the open button is the play
+     button) and loops over the hero; part 2 once the "Tengo el honor…" text has
+     scrolled off the top; part 3 once "¡Será un gusto…" reaches the top.
+     Each change cross-fades (see music.js). */
+  const music = createMusic([
+    'assets/music/part1-song-loop.mp3',
+    'assets/music/part2-song-loop.mp3',
+    'assets/music/part3-song-loop.mp3',
+  ]);
+  const cueHonor = document.getElementById('cue-honor');
+  const cueThanks = document.getElementById('cue-thanks');
+  const musicPart = () => (
+    cueThanks.getBoundingClientRect().top <= 0 ? 2
+      : cueHonor.getBoundingClientRect().bottom <= 0 ? 1 : 0
+  );
+
+  /* Mute button: appears with the invitation, hides while scrolling down,
+     returns on scroll up and at the very top. */
+  const musicBtn = document.getElementById('music-toggle');
+  musicBtn.addEventListener('click', () => {
+    const on = musicBtn.getAttribute('aria-pressed') !== 'true';
+    music.setMuted(!on);
+    musicBtn.setAttribute('aria-pressed', String(on));
+    musicBtn.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
+  });
+
+  function followScroll() {
+    let queued = false;
+    let lastY = window.scrollY;
+    musicBtn.classList.remove('is-away');
+    window.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        music.select(musicPart());
+        const y = window.scrollY;
+        if (y <= 0) musicBtn.classList.remove('is-away');
+        else if (Math.abs(y - lastY) >= 4) musicBtn.classList.toggle('is-away', y > lastY);
+        if (Math.abs(y - lastY) >= 4) lastY = y;
+      });
+    }, { passive: true });
+  }
+
   function revealInvitation() {
     window.scrollTo(0, 0);
-    heroVideo.currentTime = 0;
     document.getElementById('hero').classList.add('is-in');
     startObserving();
+    followScroll();
+    startVideos();
   }
 
   /* ---------- Videos ----------
@@ -96,35 +144,61 @@
   for (const event of ['waiting', 'error']) {
     giftVideo.addEventListener(event, () => giftEnvelope.classList.remove('is-playing'));
   }
-  if (reduceMotion) {
-    heroVideo.removeAttribute('autoplay');
-    heroVideo.pause();
-    giftVideo.pause();
-  } else if ('IntersectionObserver' in window) {
-    const videoObserver = new IntersectionObserver((entries) => {
-      entries.forEach(({ target, isIntersecting }) => {
-        if (isIntersecting) target.play().catch(() => {});
-        else {
-          target.pause();
-          if (target === giftVideo) giftEnvelope.classList.remove('is-playing');
-        }
+  let videosStarted = false;
+  function startVideos() {
+    if (videosStarted || reduceMotion) return;
+    videosStarted = true;
+    const videos = [heroVideo, giftVideo, footerVideo];
+    const setPlayback = (video, visible) => {
+      if (visible && video.paused) video.play().catch(() => {});
+      else {
+        video.pause();
+        if (video === giftVideo) giftEnvelope.classList.remove('is-playing');
+      }
+    };
+    if ('IntersectionObserver' in window) {
+      const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => setPlayback(target, isIntersecting));
+      }, { threshold: 0.25 });
+      videos.forEach((video) => videoObserver.observe(video));
+    } else {
+      const updatePlayback = () => videos.forEach((video) => {
+        const rect = video.getBoundingClientRect();
+        setPlayback(video, rect.bottom > 0 && rect.top < window.innerHeight);
       });
-    }, { threshold: 0.25 });
-    videoObserver.observe(heroVideo);
-    videoObserver.observe(giftVideo);
-    videoObserver.observe(footerVideo);
-  } else {
-    giftVideo.play().catch(() => {});
-    footerVideo.play().catch(() => {});
+      window.addEventListener('scroll', updatePlayback, { passive: true });
+      window.addEventListener('resize', updatePlayback);
+      updatePlayback();
+    }
   }
 
-  /* Footer sound: the video autoplays muted; this button (a user gesture) unmutes it. */
+  /* Footer sound: duck music only while the unmuted video is actually playing. */
   const soundBtn = document.getElementById('footer-sound');
+  let footerVideoPlaying = false;
+  function syncFooterSound() {
+    const on = !footerVideo.muted;
+    music.setDucked(on && footerVideoPlaying);
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.setAttribute('aria-label', on ? 'Silenciar' : 'Activar sonido');
+  }
+  footerVideo.addEventListener('playing', () => {
+    footerVideoPlaying = true;
+    syncFooterSound();
+  });
+  for (const event of ['pause', 'waiting', 'error']) {
+    footerVideo.addEventListener(event, () => {
+      footerVideoPlaying = false;
+      syncFooterSound();
+    });
+  }
+  footerVideo.addEventListener('error', () => { soundBtn.hidden = true; });
   soundBtn.addEventListener('click', () => {
     footerVideo.muted = !footerVideo.muted;
-    if (!footerVideo.muted) footerVideo.play().catch(() => {});
-    soundBtn.setAttribute('aria-pressed', String(!footerVideo.muted));
-    soundBtn.setAttribute('aria-label', footerVideo.muted ? 'Activar sonido' : 'Silenciar');
+    if (!footerVideo.muted) footerVideo.play().catch(() => {
+      footerVideo.muted = true;
+      syncFooterSound();
+    });
+    syncFooterSound();
   });
 
   /* ---------- Opening screen ---------- */
@@ -156,11 +230,6 @@
     }
     confetti.append(pieces);
   }
-
-  // Show the cover once its fonts are in (or after 2.5 s, whichever first).
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2500))])
-    .then(() => root.classList.add('fonts-ready'));
 
   function closeCover() {
     root.classList.remove('cover-open');
@@ -208,6 +277,10 @@
 
   openBtn.addEventListener('click', async () => {
     openBtn.disabled = true;
+    // The open button is the play button: inside the click the browser allows
+    // audio, and part 1 starts fading in right away.
+    if (music.unlock()) music.select(0);
+    else musicBtn.hidden = true;
     if (reduceMotion) {
       revealInvitation();
       closeCover();
