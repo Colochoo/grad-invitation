@@ -67,7 +67,13 @@
     .thanks:focus { outline: none; }
     .thanks h2 { font-size: clamp(15px, 5.2vw, 24px); white-space: nowrap; }
     /* Video height is whatever the viewport leaves after the fixed chrome, so the screen never scrolls */
-    .thanks video { display: block; height: clamp(160px, calc(100dvh - 400px), 340px); aspect-ratio: 504 / 850; margin: 14px auto; border-radius: 2px; background: var(--paper); }
+    .thanks video { display: block; height: clamp(160px, calc(100dvh - 400px), 340px); aspect-ratio: 504 / 850; margin: 0; border-radius: 2px; background: var(--paper); }
+    .clip { position: relative; width: fit-content; margin: 14px auto; }
+    /* Sits over the TikTok watermark in the video's bottom-right corner */
+    .sound { position: absolute; right: 0; bottom: 0; width: max(26%, 44px); height: max(20%, 44px); min-height: 0; padding: 0; border-radius: 0; }
+    .sound svg { width: 26px; height: 26px; }
+    .sound .off, .sound[aria-pressed="false"] .on { display: none; }
+    .sound[aria-pressed="false"] .off { display: block; }
     .thanks .back { min-height: 38px; padding: 0 14px; font-size: 12px; }
     .thanks p { margin: 0 0 18px; font-size: 18px; line-height: 1.4; white-space: pre-line; }
   </style>
@@ -107,7 +113,13 @@
 
     <div class="thanks" id="thanks" hidden tabindex="-1">
       <h2 id="thanks-title">Ok... Te anoto</h2>
-      <video id="thanks-video" src="/assets/video/anotandote.mp4" loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      <div class="clip">
+        <video id="thanks-video" src="/assets/video/anotandote.mp4" loop muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+        <button type="button" class="sound" id="sound-toggle" aria-pressed="true" aria-label="Silenciar sonido">
+          <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+        </button>
+      </div>
       <p id="thanks-text"></p>
       <a class="back" href="/">Volver a la invitación</a>
     </div>
@@ -124,6 +136,21 @@
     const view = document.getElementById('rsvp-view');
     const thanks = document.getElementById('thanks');
     const thanksVideo = document.getElementById('thanks-video');
+    const sounds = { yes: new Audio('/assets/music/confirm.mp3'), no: new Audio('/assets/music/decline.mp3') };
+    Object.values(sounds).forEach((a) => { a.preload = 'auto'; a.loop = true; });
+    const soundToggle = document.getElementById('sound-toggle');
+    let current = null;
+    const syncSound = () => {
+      const on = !!current && !current.paused && !current.muted;
+      soundToggle.setAttribute('aria-pressed', on);
+      soundToggle.setAttribute('aria-label', on ? 'Silenciar sonido' : 'Activar sonido');
+    };
+    Object.values(sounds).forEach((a) => ['play', 'pause', 'volumechange'].forEach((e) => a.addEventListener(e, syncSound)));
+    soundToggle.addEventListener('click', () => {
+      if (!current) return;
+      if (current.paused) { current.muted = false; current.play().catch(() => {}); }
+      else current.muted = !current.muted;
+    });
 
     track('view_confirmar');
 
@@ -160,6 +187,10 @@
       errorBox.textContent = '';
       submit.disabled = true;
       submit.textContent = 'Enviando…';
+      // Unlock this answer's sound inside the tap: mobile browsers block play() once the network await has passed
+      const sound = current = sounds[result.row.attending ? 'yes' : 'no'];
+      sound.muted = true;
+      const unlocked = sound.play().then(() => { sound.pause(); sound.currentTime = 0; }).catch(() => {}).finally(() => { sound.muted = false; });
       try {
         await insertRow('rsvps', result.row);
       } catch {
@@ -175,7 +206,10 @@
       view.hidden = true;
       thanks.hidden = false;
       thanks.focus();
-      thanksVideo.play().catch(() => { thanksVideo.muted = true; thanksVideo.play().catch(() => {}); });
+      thanksVideo.currentTime = 0;
+      thanksVideo.play().catch(() => {});
+      await unlocked;
+      sound.play().catch(() => {});
     });
   </script>
 </body>
