@@ -44,6 +44,9 @@ import { createMusic } from './music.js';
             c.className = 'ch';
             c.style.setProperty('--cdl', `${Math.round(base + Math.random() * spread)}ms`);
             c.style.setProperty('--cd', `${Math.round(dur * (0.8 + Math.random() * 0.4))}ms`);
+          } else if (mode === 'matrix') {
+            c.className = 'mx';
+            c.dataset.d = base + index * step;
           } else {
             c.className = 'tw';
             c.style.setProperty('--cdl', `${base + index * step}ms`);
@@ -80,6 +83,48 @@ import { createMusic } from './music.js';
     targets.forEach((t) => io.observe(t));
   }
 
+  /* Matrix reveal: each [data-split="matrix"] character appears as a glowing 0/1 that flickers
+     and cools while the next characters light up behind it (the trail), then settles into the real letter. */
+  function runMatrix(root) {
+    const chars = [...root.querySelectorAll('.mx')];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      chars.forEach((c) => c.classList.add('is-done'));
+      return;
+    }
+    const trail = 600, flicker = 60;
+    const t0 = performance.now();
+    const tick = (now) => {
+      let pending = false;
+      for (const c of chars) {
+        if (c.classList.contains('is-done')) continue;
+        const t = now - t0 - Number(c.dataset.d);
+        if (t < 0) { pending = true; continue; }
+        if (t >= trail) { c.classList.remove('is-live'); c.classList.add('is-done'); continue; }
+        pending = true;
+        if (!c.classList.contains('is-live')) { c.dataset.g = '1'; c.classList.add('is-live'); }
+        else if (now - (c._g || 0) >= flicker) { c._g = now; c.dataset.g = Math.random() < .5 ? '0' : '1'; }
+      }
+      if (pending) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* The celebration details reveal when the middle of the campus tree reaches the top of the screen. */
+  function startTreeTrigger() {
+    const target = document.querySelector('[data-trigger-tree-mid]');
+    const tree = document.querySelector('.campus .tree');
+    if (!target || !tree) return;
+    const check = () => {
+      const r = tree.getBoundingClientRect();
+      if (r.top + r.height / 2 > 0) return;
+      target.classList.add('is-in');
+      runMatrix(target);
+      window.removeEventListener('scroll', check);
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    check();
+  }
+
   /* ---------- Music ----------
      Part 1 starts when the invitation is opened (the open button is the play
      button) and loops over the hero; part 2 once the "Tengo el honor…" text has
@@ -97,9 +142,26 @@ import { createMusic } from './music.js';
       : cueHonor.getBoundingClientRect().bottom <= 0 ? 1 : 0
   );
 
-  /* Mute button: appears with the invitation, hides while scrolling down,
-     returns on scroll up and at the very top. */
+  /* Mute button: follows scroll direction until the footer video is fully in view. */
   const musicBtn = document.getElementById('music-toggle');
+  const footerVideo = document.getElementById('footer-video');
+  const fireworkRows = document.querySelectorAll('.footer-firework');
+  let fireworksReached = false;
+  let fireworkTimers = [];
+  /* Restart the 3, 5, and 7 second reveals each time the full footer is reached. */
+  function syncFireworks(reached) {
+    if (reached === fireworksReached) return;
+    fireworksReached = reached;
+    fireworkTimers.forEach(clearTimeout);
+    fireworkTimers = [];
+    if (!reached) {
+      fireworkRows.forEach((row) => row.classList.remove('is-visible'));
+      return;
+    }
+    [3000, 5000, 7000].forEach((delay, index) => {
+      fireworkTimers.push(setTimeout(() => fireworkRows[index].classList.add('is-visible'), delay));
+    });
+  }
   musicBtn.addEventListener('click', () => {
     const on = musicBtn.getAttribute('aria-pressed') !== 'true';
     music.setMuted(!on);
@@ -111,24 +173,32 @@ import { createMusic } from './music.js';
     let queued = false;
     let lastY = window.scrollY;
     musicBtn.classList.remove('is-away');
-    window.addEventListener('scroll', () => {
+    const update = () => {
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
         music.select(musicPart());
         const y = window.scrollY;
-        if (y <= 0) musicBtn.classList.remove('is-away');
+        const footerRect = footerVideo.getBoundingClientRect();
+        const footerReached = footerRect.top <= Math.max(0, window.innerHeight - footerRect.height) + 1;
+        syncFireworks(footerReached);
+        musicBtn.classList.toggle('is-footer', footerReached);
+        if (footerReached || y <= 0) musicBtn.classList.remove('is-away');
         else if (Math.abs(y - lastY) >= 4) musicBtn.classList.toggle('is-away', y > lastY);
         if (Math.abs(y - lastY) >= 4) lastY = y;
       });
-    }, { passive: true });
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 
   function revealInvitation() {
     window.scrollTo(0, 0);
     document.getElementById('hero').classList.add('is-in');
     startObserving();
+    startTreeTrigger();
     followScroll();
     startVideos();
   }
@@ -138,7 +208,6 @@ import { createMusic } from './music.js';
      is actually playing, and returns if playback stalls. */
   const heroVideo = document.getElementById('grad-video');
   const giftVideo = document.getElementById('gift-video');
-  const footerVideo = document.getElementById('footer-video');
   const giftEnvelope = giftVideo.parentElement;
   giftVideo.addEventListener('playing', () => giftEnvelope.classList.add('is-playing'));
   for (const event of ['waiting', 'error']) {

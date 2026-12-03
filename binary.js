@@ -4,7 +4,7 @@ import html2canvas from './assets/vendor/html2canvas.esm.js';
 // drawn over it before the visible strip is translated into 0s and 1s.
 export async function startBinarySweep() {
   const minBand = .09;
-  const maxBand = .12;
+  const maxBand = .14;
   // Some iPhone in-app browsers start fixed elements below the status bar /
   // Dynamic Island while the page still draws behind it. The canvas reaches this
   // far above the viewport (off-screen elsewhere) so the band always covers it.
@@ -20,9 +20,9 @@ export async function startBinarySweep() {
   const output = overlay.getContext('2d');
   const sample = document.createElement('canvas');
   const sampleContext = sample.getContext('2d', { willReadFrequently: true });
-  const fadeMask = document.createElement('canvas');
-  const fadeContext = fadeMask.getContext('2d');
-  if (!output || !sampleContext || !fadeContext) {
+  const veilCanvas = document.createElement('canvas');
+  const veilContext = veilCanvas.getContext('2d');
+  if (!output || !sampleContext || !veilContext) {
     overlay.remove();
     return;
   }
@@ -54,8 +54,8 @@ export async function startBinarySweep() {
     output.setTransform(pixelRatio, 0, 0, pixelRatio, 0, overscan * pixelRatio);
     sample.width = width;
     sample.height = height;
-    fadeMask.width = overlay.width;
-    fadeMask.height = Math.ceil((height * maxBand + overscan) * pixelRatio);
+    veilCanvas.width = overlay.width;
+    veilCanvas.height = Math.ceil((height * maxBand + overscan) * pixelRatio);
     return widthChanged;
   }
 
@@ -83,13 +83,31 @@ export async function startBinarySweep() {
     const bend = Math.min(22, depth * .30);
     const wavePhase = 2 * Math.PI * now / 5000;
     const edgeAt = (x) => depth - bend + bend * Math.sin(2 * Math.PI * x / width - wavePhase);
-    const feather = Math.min(30, depth * .45);
+    const feather = Math.min(46, depth * .65);
     overlay.style.left = `${artRect.left}px`;
     overlay.style.display = 'block';
     output.clearRect(0, -overscan, width, height + overscan);
     output.save();
-    output.fillStyle = '#fff';
-    output.fillRect(0, -overscan, width, depth + overscan);
+
+    // Fade the white paper away before the wave ends. The digits are drawn
+    // separately below so they remain visible over the exposed artwork.
+    const veil = veilContext.createImageData(veilCanvas.width, veilCanvas.height);
+    for (let px = 0; px < veilCanvas.width; px++) {
+      const edge = edgeAt((px + .5) / pixelRatio) - 1;
+      for (let py = 0; py < veilCanvas.height; py++) {
+        const distance = (edge - ((py + .5) / pixelRatio - overscan)) / feather;
+        if (distance <= 0) continue;
+        const t = Math.min(1, distance);
+        const index = (py * veilCanvas.width + px) * 4;
+        veil.data[index] = 255;
+        veil.data[index + 1] = 255;
+        veil.data[index + 2] = 255;
+        veil.data[index + 3] = Math.round(255 * t * t * (3 - 2 * t));
+      }
+    }
+    veilContext.putImageData(veil, 0, 0);
+    output.drawImage(veilCanvas, 0, 0, veilCanvas.width, veilCanvas.height,
+      0, -overscan, width, veilCanvas.height / pixelRatio);
 
     sampleContext.fillStyle = '#fff';
     sampleContext.fillRect(0, 0, width, height);
@@ -145,43 +163,32 @@ export async function startBinarySweep() {
           sum += value;
           if (value > darkest) darkest = value;
         }
-        const darkness = darkest * .7 + (sum / ((x1 - x0) * (y1 - y0))) * .3;
-        if (darkness < .06) continue;
-        const random = hash(column, row) / 4294967296;
-        const density = Math.min(1, darkness * 1.35);
-        if (random > density) continue;
-        const strength = Math.min(.95, .18 + darkness * .82);
-        const fontSize = Math.round(pitch * (.62 + darkness * .48));
+        const averageDarkness = sum / ((x1 - x0) * (y1 - y0));
+        const darkness = darkest * .7 + averageDarkness * .3;
+        // Keep a bit in every cell so pale artwork cannot become an empty
+        // white patch. Its sampled tone controls the weight of the glyph.
+        const strength = Math.min(.95, .18 + darkness * .77);
+        const fontSize = Math.round(pitch * (.65 + darkness * .45));
         // Keep full glyphs clear of the moving edge; clipped glyphs look like dots.
-        if (y + fontSize * .6 >= edgeAt(x) - feather * .5) continue;
-        output.fillStyle = `rgba(15, 15, 15, ${strength})`;
+        const distanceToEdge = edgeAt(x) - y;
+        if (distanceToEdge <= fontSize * .5) continue;
+        const veilT = Math.max(0, Math.min(1, distanceToEdge / feather));
+        const veilOpacity = veilT * veilT * (3 - 2 * veilT);
+        const visibleLuminance = veilOpacity + (1 - veilOpacity) * (1 - averageDarkness);
+        const ink = visibleLuminance < .5 ? 255 : 15;
+        // Each cell has its own timing offset. A few dark digits briefly
+        // flash the invitation's gold, then return to their sampled ink.
+        const goldTick = Math.floor(now / 900 + hash(column, row) / 4294967296);
+        const isGold = ink === 15 && hash(column + goldTick * 37, row + goldTick * 53) / 4294967296 < .04;
+        output.fillStyle = isGold
+          ? `rgba(209, 169, 64, ${Math.max(strength, .72)})`
+          : `rgba(${ink}, ${ink}, ${ink}, ${strength})`;
         output.font = `${fontSize}px "Share Tech Mono", monospace`;
         const bit = (hash(column + 11, row) & 1)
           ^ Number(hash(column + phase * 13, row + phase * 17) % 5 === 0);
         output.fillText(bit ? '1' : '0', x, y);
       }
     }
-    // One pixel-aligned mask owns both the wave shape and its fade. Separate
-    // clipping and fade passes left white fringe pixels along the moving edge.
-    const mask = fadeContext.createImageData(fadeMask.width, fadeMask.height);
-    for (let px = 0; px < fadeMask.width; px++) {
-      const edge = edgeAt((px + .5) / pixelRatio) - 1;
-      for (let py = 0; py < fadeMask.height; py++) {
-        const distance = (edge - ((py + .5) / pixelRatio - overscan)) / feather;
-        if (distance <= 0) continue;
-        const t = Math.min(1, distance);
-        const alpha = Math.round(255 * t * t * (3 - 2 * t));
-        const index = (py * fadeMask.width + px) * 4;
-        mask.data[index] = 255;
-        mask.data[index + 1] = 255;
-        mask.data[index + 2] = 255;
-        mask.data[index + 3] = alpha;
-      }
-    }
-    fadeContext.putImageData(mask, 0, 0);
-    output.globalCompositeOperation = 'destination-in';
-    output.drawImage(fadeMask, 0, 0, fadeMask.width, fadeMask.height,
-      0, -overscan, width, fadeMask.height / pixelRatio);
     output.restore();
     return document.visibilityState === 'visible';
   }

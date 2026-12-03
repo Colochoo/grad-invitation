@@ -159,17 +159,17 @@
     </section>
 
     <!-- S4 · Date, time, place -->
-    <section class="celebration-details" data-trigger aria-labelledby="celebration-heading">
+    <section class="celebration-details" data-trigger-tree-mid aria-labelledby="celebration-heading">
       <img class="celebration-cap fx-grow" src="assets/img/cap-grad.svg" alt="" width="392" height="268">
-      <h2 id="celebration-heading" class="celebration-heading fx-wipe">La celebración</h2>
-      <time class="celebration-date f-serif fx-wipe" datetime="2026-12-19">
-        <span class="celebration-month">Diciembre</span>
-        <span class="celebration-day">19</span>
+      <h2 id="celebration-heading" class="celebration-heading" data-split="matrix" data-base="500" data-step="90">La celebración</h2>
+      <time class="celebration-date f-serif" datetime="2026-12-19">
+        <span class="celebration-month" data-split="matrix" data-base="1800" data-step="100">Diciembre</span>
+        <span class="celebration-day" data-split="matrix" data-base="2900" data-step="180">19</span>
       </time>
       <div class="celebration-info f-serif">
-        <p class="celebration-place fx-wipe" style="--d:250ms">En mi hogar</p>
+        <p class="celebration-place" data-split="matrix" data-base="3500" data-step="90">En mi hogar</p>
         <time class="celebration-time" datetime="17:00">
-          <span class="fx-wipe" style="--d:380ms">5:00<br>PM</span>
+          <span data-split="matrix" data-base="5300" data-step="120">5:00<br>PM</span>
         </time>
       </div>
     </section>
@@ -178,12 +178,14 @@
     <section class="gift-note" aria-label="Regalo">
       <div class="gift-divider" aria-hidden="true"><span></span><span></span><span></span></div>
       <p class="gift-message f-serif" data-trigger data-split="blur" data-base="900" data-spread="1700"
-         data-dur="560">Muestra de cariño en sobre</p>
+         data-dur="560">Su presencia es mi mayor regalo;</p>
       <div class="gift-envelope" aria-hidden="true">
         <img src="assets/img/envelope-heart.webp" alt="">
         <video id="gift-video" src="assets/video/envelop.mp4" poster="assets/img/envelope-heart.webp"
                muted loop playsinline preload="none" disablepictureinpicture></video>
       </div>
+      <p class="gift-message gift-message--after f-serif" data-trigger data-split="blur" data-base="1500" data-spread="1700"
+         data-dur="560">sus detalles en sobre<br>serán recibidos con gratitud.</p>
     </section>
 
     <!-- S6 · University card -->
@@ -203,6 +205,20 @@
   </main>
 
   <footer class="invitation-footer">
+    <div class="footer-fireworks" aria-hidden="true">
+      <picture class="footer-firework">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/footer-fireworks-still.webp">
+        <img src="assets/img/footer-fireworks.webp" width="768" height="240" alt="" loading="lazy">
+      </picture>
+      <picture class="footer-firework">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/footer-fireworks-still.webp">
+        <img src="assets/img/footer-fireworks.webp" width="768" height="240" alt="" loading="lazy">
+      </picture>
+      <picture class="footer-firework">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/footer-fireworks-still.webp">
+        <img src="assets/img/footer-fireworks.webp" width="768" height="240" alt="" loading="lazy">
+      </picture>
+    </div>
     <video id="footer-video" src="assets/video/video-footer.mp4" poster="assets/img/footer-street.webp"
            width="848" height="566" muted loop playsinline preload="none" disablepictureinpicture
            aria-label="Calle decorada con papel picado de colores"></video>
@@ -213,7 +229,7 @@
   </footer>
   </div>
 
-  <!-- Music on/off: fixed bottom-right, hides while scrolling down. Kept outside .invitation-art so position:fixed is relative to the viewport. -->
+  <!-- Music on/off: fixed to the viewport; moves to the top-right at the footer. -->
   <button class="sound-toggle music-toggle is-away" id="music-toggle" type="button" aria-label="Silenciar música" aria-pressed="true">
     <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

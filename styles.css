@@ -63,10 +63,27 @@ button { font: inherit; color: inherit; }
   .page { --u: calc(100cqw / 375); }
 }
 .invitation-footer {
-  --video-top: clamp(240px, 70vw, 400px);
+  --video-top: clamp(525px, 153.125vw, 875px);
   position: relative;
   padding-block-start: var(--video-top);
 }
+.footer-fireworks {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--video-top);
+  /* The video is 250.3 artboard units tall; fit the overlapping rows above it. */
+  height: clamp(0px, calc(100vh - 250.3 * var(--u)), calc(197.2 * var(--u)));
+  height: clamp(0px, calc(100dvh - 250.3 * var(--u)), calc(197.2 * var(--u)));
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.footer-firework { position: absolute; inset-inline: 0; height: 59.43%; }
+.footer-firework:nth-child(1) { top: 0; }
+.footer-firework:nth-child(2) { top: 20.28%; transform: scaleX(-1); }
+.footer-firework:nth-child(3) { top: 40.57%; }
+.js .footer-firework { visibility: hidden; }
+.js .footer-firework.is-visible { visibility: visible; }
+.footer-firework img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .invitation-footer video { display: block; width: 100%; height: auto; }
 /* Blend the white page into the video's pale sky without covering the buildings. */
 .invitation-footer::before {
@@ -98,6 +115,10 @@ button { font: inherit; color: inherit; }
 }
 .sound-toggle[hidden] { display: none; }
 html:not(.js) .sound-toggle { display: none; }
+.invitation-footer .sound-toggle {
+  background: var(--gold);
+  color: #171717;
+}
 /* Page-level music button: same look, pinned to the viewport corner; slides away while scrolling down. */
 .music-toggle {
   position: fixed;
@@ -105,6 +126,10 @@ html:not(.js) .sound-toggle { display: none; }
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 10;
   transition: opacity .3s ease, transform .3s ease, visibility .3s;
+}
+.music-toggle.is-footer {
+  top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
 }
 .music-toggle.is-away { opacity: 0; transform: translateY(16px); visibility: hidden; }
 .sound-toggle svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: currentColor; }
@@ -140,13 +165,25 @@ img.a, video.a { height: auto; display: block; }
 .frame { border: calc(1.58 * var(--u)) solid var(--gold); pointer-events: none; }
 .frame--open-top { border-block-start: 0; }
 /* Side rules that carry the frame down through the sections between the campus photo and the university card */
-.celebration-details::before, .gift-note::before {
+.gift-note::before {
   content: "";
   position: absolute;
   inset: 0 calc(15 * var(--u));
   border-inline: calc(1.58 * var(--u)) solid var(--gold);
   pointer-events: none;
 }
+/* The two side rules start higher, inside the photo's fade, and end in a curved point:
+   one edge sweeps in as a quarter-ellipse so each rule tapers to a tip on its outer edge. */
+.celebration-details::before, .celebration-details::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(-56 * var(--u)) 0;
+  width: calc(1.58 * var(--u));
+  background: var(--gold);
+  pointer-events: none;
+}
+.celebration-details::before { inset-inline-start: calc(15 * var(--u)); border-top-right-radius: 100% calc(44 * var(--u)); }
+.celebration-details::after  { inset-inline-end: calc(15 * var(--u));   border-top-left-radius: 100% calc(44 * var(--u)); }
 .divider { fill: var(--gold); display: block; overflow: visible; pointer-events: none; }
 .paper { position: absolute; inset: 0; background: var(--paper); border-radius: calc(3 * var(--u)); }
 
@@ -208,11 +245,21 @@ img.a, video.a { height: auto; display: block; }
   display: flex;
   align-items: center;
   min-height: calc(70 * var(--u));
-  padding-inline-start: calc(20 * var(--u));
-  border-inline-start: calc(2 * var(--u)) solid #b9984e;
+  position: relative;
+  padding-inline-start: calc(22 * var(--u));
   font-size: calc(32 * var(--u));
   line-height: .88;
 }
+/* Gold rule beside the time: drawn downward once "En mi hogar" has finished (before the time's matrix reveal). */
+.celebration-time::before {
+  content: "";
+  position: absolute; inset-block: 0; inset-inline-start: 0;
+  width: calc(2 * var(--u));
+  background: #b9984e;
+}
+.js .celebration-time::before { transform: scaleY(0); transform-origin: top; }
+.is-in .celebration-time::before { animation: rule-draw .7s var(--ease-out) 4700ms both; }
+@keyframes rule-draw { to { transform: scaleY(1); } }
 
 .gift-note {
   position: relative;
@@ -248,11 +295,12 @@ img.a, video.a { height: auto; display: block; }
 .gift-divider span:nth-child(2) { width: calc(15 * var(--u)); opacity: 1; }
 .gift-message {
   margin: 0 0 calc(21 * var(--u));
-  font-size: calc(27 * var(--u));
+  font-size: calc(21 * var(--u));
   font-style: italic;
   font-weight: 600;
-  line-height: calc(34 * var(--u));
+  line-height: calc(28 * var(--u));
 }
+.gift-message--after { margin: calc(21 * var(--u)) 0 0; }
 .gift-envelope {
   position: relative;
   width: calc(146 * var(--u));
@@ -333,6 +381,21 @@ img.a, video.a { height: auto; display: block; }
 .is-in .ch                      { opacity: 1; animation: blurIn var(--cd) ease-out var(--cdl) backwards; }
 .is-in .fx-up                   { animation: slideUp 1.6s var(--ease-out) var(--d, 300ms) both; }
 .is-in .fx-wipe                 { animation: wipe 1.45s var(--ease-out) var(--d, 0ms) both; }
+/* Matrix reveal characters (see runMatrix in main.js): hidden, then a glowing flickering 0/1 overlay that cools, then the real letter. */
+.mx { position: relative; display: inline-block; }
+.js .mx { visibility: hidden; }
+.js .mx.is-live, .js .mx.is-done { visibility: visible; }
+.mx.is-live { color: transparent; }
+.mx.is-live::after {
+  content: attr(data-g);
+  position: absolute; inset: 0;
+  color: #b9984e;
+  animation: mxTrail .6s ease-out both;
+}
+@keyframes mxTrail {
+  0%   { color: #fff6cf; text-shadow: 0 0 .3em #f1d27a, 0 0 .7em rgba(241, 210, 122, .8); }
+  100% { color: #b9984e; text-shadow: 0 0 0 transparent; opacity: .55; }
+}
 .is-in .tw, .is-in.tw           { animation: appear 1ms linear var(--cdl) both; }
 .is-in .tw                      { animation: appear 1ms linear var(--cdl) both; }
 
@@ -486,6 +549,7 @@ html:not(.js) .cover { display: none; }
   .js .fx-grow, .js .fx-rise, .js .ch, .js .tw, .js .fx-wipe, .js .fx-drift, .js .fx-up {
     opacity: 1 !important; animation: none !important; clip-path: none !important; filter: none !important; transform: none !important;
   }
+  .js .celebration-time::before { transform: none; animation: none !important; }
   .env-seal img { animation: none; }
   .gift-envelope, .float { animation: none !important; }
   .gift-envelope video { display: none; }
