@@ -1,6 +1,7 @@
 // Grad invitation — opening screen, text splitting, scroll-triggered animations and music.
 import { createMusic } from './music.js';
 import { createFooterReactions } from './footer-reactions.js';
+import { startVisitTimer } from './visit-time.js';
 import { track } from './supabase.js';
 
 (() => {
@@ -364,6 +365,7 @@ import { track } from './supabase.js';
   });
   document.addEventListener('visibilitychange', syncFooterSound);
   soundBtn.addEventListener('click', () => {
+    track('footer_sound_toggle');
     footerSoundEnabled = !footerSoundEnabled;
     syncFooterSound();
   });
@@ -375,6 +377,7 @@ import { track } from './supabase.js';
   const invitation = document.getElementById('invitation');
   root.classList.add('cover-open');
   track('visit');
+  startVisitTimer();
   document.getElementById('rsvp-link').addEventListener('click', () => track('click_confirmar'));
 
   if (!reduceMotion) {

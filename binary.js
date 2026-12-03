@@ -1,5 +1,8 @@
 import html2canvas from './assets/vendor/html2canvas.esm.js';
 
+// Absolutely positioned and invisible at capture time, so skipping it cannot shift the layout.
+const SKIP_CAPTURE = '.footer-fireworks';
+
 // The source is a still rendering of the invitation. Playing video frames are
 // drawn over it before the visible strip is translated into 0s and 1s.
 export async function startBinarySweep() {
@@ -36,6 +39,10 @@ export async function startBinarySweep() {
   let lastPaint = 0;
   let dirty = true;
   let resizeTimer;
+  // Reused every frame (sized in resizeCanvas) so scrolling allocates nothing.
+  let veil;
+  let veilPixels;
+  let veilEdges;
 
   function resizeCanvas() {
     const rect = art.getBoundingClientRect();
@@ -56,6 +63,9 @@ export async function startBinarySweep() {
     sample.height = height;
     veilCanvas.width = overlay.width;
     veilCanvas.height = Math.ceil((height * maxBand + overscan) * pixelRatio);
+    veil = veilContext.createImageData(veilCanvas.width, veilCanvas.height);
+    veilPixels = new Uint32Array(veil.data.buffer);
+    veilEdges = new Float64Array(veilCanvas.width);
     return widthChanged;
   }
 
@@ -91,18 +101,21 @@ export async function startBinarySweep() {
 
     // Fade the white paper away before the wave ends. The digits are drawn
     // separately below so they remain visible over the exposed artwork.
-    const veil = veilContext.createImageData(veilCanvas.width, veilCanvas.height);
-    for (let px = 0; px < veilCanvas.width; px++) {
-      const edge = edgeAt((px + .5) / pixelRatio) - 1;
-      for (let py = 0; py < veilCanvas.height; py++) {
-        const distance = (edge - ((py + .5) / pixelRatio - overscan)) / feather;
-        if (distance <= 0) continue;
-        const t = Math.min(1, distance);
-        const index = (py * veilCanvas.width + px) * 4;
-        veil.data[index] = 255;
-        veil.data[index + 1] = 255;
-        veil.data[index + 2] = 255;
-        veil.data[index + 3] = Math.round(255 * t * t * (3 - 2 * t));
+    // Row by row (memory order); fully covered pixels are written as one opaque white word.
+    const data = veil.data;
+    const veilWidth = veilCanvas.width;
+    for (let px = 0; px < veilWidth; px++) veilEdges[px] = edgeAt((px + .5) / pixelRatio) - 1;
+    for (let py = 0, index = 0; py < veilCanvas.height; py++) {
+      const y = (py + .5) / pixelRatio - overscan;
+      for (let px = 0; px < veilWidth; px++, index++) {
+        const t = (veilEdges[px] - y) / feather;
+        if (t >= 1) veilPixels[index] = 0xFFFFFFFF;
+        else if (t <= 0) veilPixels[index] = 0;
+        else {
+          const byte = index * 4;
+          data[byte] = data[byte + 1] = data[byte + 2] = 255;
+          data[byte + 3] = Math.round(255 * t * t * (3 - 2 * t));
+        }
       }
     }
     veilContext.putImageData(veil, 0, 0);
@@ -215,7 +228,9 @@ export async function startBinarySweep() {
     source = undefined;
     resizeCanvas();
     try {
-      const images = [...art.querySelectorAll('img')];
+      // The footer fireworks are hidden until the guest reaches the footer, so they are left
+      // out of the still; capturing them would download the large animation right away.
+      const images = [...art.querySelectorAll('img')].filter((image) => !image.closest(SKIP_CAPTURE));
       images.forEach((image) => { image.loading = 'eager'; });
       const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
       const imageReady = (image) => {
@@ -232,6 +247,7 @@ export async function startBinarySweep() {
         scale: 1,
         useCORS: true,
         logging: false,
+        ignoreElements: (element) => element.matches(SKIP_CAPTURE),
         onclone(clone) {
           clone.documentElement.classList.remove('js');
           const clonedArt = clone.getElementById('invitation-art');

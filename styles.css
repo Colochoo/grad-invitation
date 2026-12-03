@@ -23,7 +23,6 @@ button { font: inherit; color: inherit; }
 .f-serif { font-family: "Ibarra Real Nova", "Times New Roman", serif; font-weight: 400; }
 .f-script{ font-family: "Pinyon Script", "Snell Roundhand", cursive; font-weight: 400; }
 .f-calli { font-family: "Corinthia", "Snell Roundhand", cursive; font-weight: 400; }
-.f-deco  { font-family: "Marcellus", "Times New Roman", serif; font-weight: 400; }
 .f-mono  { font-family: "Share Tech Mono", "Courier New", monospace; font-weight: 400; }
 .up { text-transform: uppercase; }
 
@@ -66,6 +65,9 @@ button { font: inherit; color: inherit; }
   --video-top: clamp(525px, 153.125vw, 875px);
   position: relative;
   padding-block-start: var(--video-top);
+  /* Moving letters and sparks must not widen the mobile layout viewport. */
+  overflow: hidden;
+  overflow: clip;
 }
 .footer-fireworks {
   position: absolute;
@@ -157,7 +159,14 @@ button { font: inherit; color: inherit; }
   100% { opacity: 0; transform: translate(calc(var(--sx) * var(--u)), calc(var(--sy) * var(--u))) scale(.2); }
 }
 .footer-video { position: relative; }
-.invitation-footer video { display: block; width: 100%; height: auto; }
+.invitation-footer video {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Reserve the same frame before metadata loads and throughout the intro handoff. */
+  aspect-ratio: 848 / 566;
+  object-fit: cover;
+}
 .footer-video.is-intro #footer-video { visibility: hidden; }
 .footer-video .footer-intro { position: absolute; inset: 0 0 auto; }
 .footer-video .footer-intro[hidden] { display: none; }

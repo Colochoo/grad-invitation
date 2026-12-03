@@ -69,6 +69,8 @@
     .stat.hero { border-color: var(--ink); background: var(--ink); color: #fff; }
     .stat.hero b { color: var(--gold); font-size: 64px; }
     .stat.hero span { color: #e6e0d0; font-size: 17px; }
+    .visit-duration { margin: 14px 0; }
+    .visit-duration small { display: block; margin-top: 8px; color: var(--muted); font: 400 13px/1.5 system-ui, sans-serif; }
 
     .panel { margin-top: 28px; border-top: 2px solid var(--gold); padding-top: 14px; }
     .panel h2 small { margin-left: 6px; color: var(--muted); font: 400 16px var(--mono); }
@@ -232,6 +234,11 @@
 
         <section class="panel panel-visits" aria-labelledby="visits-title">
           <h2 id="visits-title">Visitas e interacciones</h2>
+          <div class="stat visit-duration">
+            <b id="average-time">—</b>
+            <span>Minutos promedio por persona</span>
+            <small>Tiempo visible acumulado por persona; excluye pestañas en segundo plano.</small>
+          </div>
           <div class="scroll">
             <table>
               <thead><tr><th>Acción</th><th class="num">Personas distintas</th><th class="num">Veces</th></tr></thead>
@@ -245,17 +252,18 @@
 
   <script type="module">
     import { request, disableTracking } from '/supabase.js';
-    import { summarizeRsvps, funnelRows } from '/stats.js';
+    import { summarizeRsvps, funnelRows, averageVisitMinutes } from '/stats.js';
 
     const SESSION_KEY = 'admin-session';
     const LABELS = {
       visit: 'Visitaron la invitación',
       open_envelope: 'Abrieron el sobre',
       reach_end: 'Llegaron al final',
-      music_toggle: 'Tocaron la música',
+      music_toggle: 'Tocaron Silenciador de Sonido',
       click_confirmar: 'Tocaron «Confirmar asistencia»',
       view_confirmar: 'Abrieron la página de confirmación',
       footer_like: 'Me gusta el video',
+      footer_sound_toggle: 'Tocaron Musica de Accion',
     };
     const $ = (id) => document.getElementById(id);
     const el = (tag, text, className) => {
@@ -354,6 +362,10 @@
       const totals = summarizeRsvps(rsvps);
       const funnel = funnelRows(summary);
       const visitors = funnel.find((row) => row.type === 'visit').visitors;
+      const average = averageVisitMinutes(summary);
+      $('average-time').textContent = average === null ? '—' : `${average.toLocaleString('es', {
+        minimumFractionDigits: 1, maximumFractionDigits: 1,
+      })} min`;
       const firstPaint = $('dashboard').hidden; // bars grow in only when the dashboard first appears
 
       const cards = [

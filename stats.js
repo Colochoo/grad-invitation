@@ -11,8 +11,17 @@ export function summarizeRsvps(rows) {
 
 /* One row per event type, in a fixed order, zero-filled; counts arrive from the API as numbers or strings. */
 export function funnelRows(summary) {
-  return EVENT_TYPES.map((type) => {
+  return EVENT_TYPES.filter(type => type !== 'time_spent').map((type) => {
     const found = summary.find((row) => row.type === type);
     return { type, visitors: Number(found?.visitors ?? 0), total: Number(found?.total ?? 0) };
   });
+}
+
+/* Count only people with timing data, so historical visits do not dilute the average. */
+export function averageVisitMinutes(summary) {
+  const timing = summary.find(row => row.type === 'time_spent');
+  const people = Number(timing?.visitors ?? 0);
+  const milliseconds = Number(timing?.duration_ms ?? 0);
+  if (!Number.isFinite(people) || !Number.isFinite(milliseconds) || people <= 0 || milliseconds <= 0) return null;
+  return milliseconds / people / 60000;
 }

@@ -2,7 +2,7 @@
 -- Run once in the Supabase SQL editor (safe to re-run).
 -- BEFORE running: replace ADMIN_EMAIL_HERE (one place, in is_admin below) with the
 -- admin login email. Never commit the real email back into this file.
--- Existing installations: apply migrations/202612030001_footer_like.sql to enable video likes.
+-- Existing installations: apply migrations/202612030002_visit_time_and_sound.sql for all analytics additions.
 
 -- ---------- Tables ----------
 create table if not exists public.rsvps (
@@ -21,19 +21,24 @@ create table if not exists public.events (
   created_at timestamptz not null default now(),
   visitor_id uuid not null,
   type       text not null check (type in (
-    'visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar', 'footer_like'
-  ))
+    'visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar', 'footer_like',
+    'footer_sound_toggle', 'time_spent'
+  )),
+  duration_ms integer not null default 0,
+  constraint events_duration_check check (
+    (type = 'time_spent' and duration_ms > 0) or (type <> 'time_spent' and duration_ms = 0)
+  )
 );
 
 -- ---------- Admin check ----------
 create or replace function public.is_admin() returns boolean
 language sql stable as $$
-  select coalesce((auth.jwt() ->> 'email') = 'cesar@colochoo.com', false)
+  select coalesce((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_HERE', false)
 $$;
 
 -- ---------- Stats view (aggregated server-side; PostgREST caps responses at 1000 rows) ----------
 create or replace view public.event_summary with (security_invoker = true) as
-  select type, count(*) as total, count(distinct visitor_id) as visitors
+  select type, count(*) as total, count(distinct visitor_id) as visitors, sum(duration_ms) as duration_ms
   from public.events
   group by type;
 
@@ -44,7 +49,7 @@ alter table public.events enable row level security;
 revoke all on public.rsvps, public.events, public.event_summary from anon, authenticated;
 
 grant insert (name, attending, guests) on public.rsvps  to anon;
-grant insert (visitor_id, type)        on public.events to anon;
+grant insert (visitor_id, type, duration_ms) on public.events to anon;
 grant select, delete on public.rsvps   to authenticated;
 grant select on public.events, public.event_summary to authenticated;
 

@@ -53,18 +53,33 @@ test('track ignores unknown event types', async () => {
 });
 
 test('every known event type is accepted', async () => {
-  for (const type of EVENT_TYPES) track(type);
+  for (const type of EVENT_TYPES) track(type, type === 'time_spent' ? 15000 : 0);
   await tick();
   assert.equal(calls.length, EVENT_TYPES.length);
 });
 
 test('new and existing database event allowlists match the client', () => {
-  for (const file of ['schema.sql', 'migrations/202612030001_footer_like.sql']) {
+  for (const file of ['schema.sql', 'migrations/202612030002_visit_time_and_sound.sql']) {
     const sql = readFileSync(new URL(`../supabase/${file}`, import.meta.url), 'utf8');
     const list = sql.match(/type\s+in\s*\(([\s\S]*?)\)/)[1];
     const types = [...list.matchAll(/'([a-z_]+)'/g)].map(match => match[1]);
     assert.deepEqual(types, [...EVENT_TYPES], file);
   }
+});
+
+test('timing events post an integer duration with keepalive', async () => {
+  track('time_spent', 15000);
+  await tick();
+  assert.equal(calls.length, 1);
+  assert.equal(JSON.parse(calls[0].init.body).duration_ms, 15000);
+  assert.equal(calls[0].init.keepalive, true);
+});
+
+test('invalid durations and durations on interaction events are rejected', async () => {
+  for (const duration of [0, -1, 1.5, '15000', NaN, Infinity, 2147483648]) track('time_spent', duration);
+  track('music_toggle', 15000);
+  await tick();
+  assert.equal(calls.length, 0);
 });
 
 test('track does nothing once tracking is disabled', async () => {

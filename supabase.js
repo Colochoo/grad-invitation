@@ -7,6 +7,7 @@ export const SUPABASE_KEY = 'sb_publishable_atkqmYowetY3fOCz8aMa7A_n5fsIpYQ';
 export const EVENT_TYPES = Object.freeze([
   'visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar',
   'footer_like',
+  'footer_sound_toggle', 'time_spent',
 ]);
 
 /* Calls Supabase. Resolves the parsed JSON (null when empty); rejects with an Error carrying `.status`. */
@@ -43,15 +44,20 @@ export function disableTracking() {
 }
 
 /* Fire-and-forget interaction event. Never throws and never rejects: stats must not break the invitation. */
-export function track(type) {
+export function track(type, durationMs = 0) {
   try {
     if (!EVENT_TYPES.includes(type)) return;
+    if (type === 'time_spent') {
+      if (!Number.isInteger(durationMs) || durationMs <= 0 || durationMs > 2147483647) return;
+    } else if (durationMs !== 0) return;
     if (localStorage.getItem(NO_TRACK) === '1') return;
     let visitorId = localStorage.getItem(VISITOR_ID);
     if (!visitorId) {
       visitorId = crypto.randomUUID();
       localStorage.setItem(VISITOR_ID, visitorId);
     }
-    insertRow('events', { visitor_id: visitorId, type }, { keepalive: true }).catch(() => {});
+    const row = { visitor_id: visitorId, type };
+    if (type === 'time_spent') row.duration_ms = durationMs;
+    insertRow('events', row, { keepalive: true }).catch(() => {});
   } catch { /* storage or crypto unavailable: skip silently */ }
 }

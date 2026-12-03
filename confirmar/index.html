@@ -107,7 +107,7 @@
 
     <div class="thanks" id="thanks" hidden tabindex="-1">
       <h2 id="thanks-title">Ok... Te anoto</h2>
-      <video id="thanks-video" src="/assets/video/anotandote.mp4" loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <video id="thanks-video" src="/assets/video/anotandote.mp4" loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
       <p id="thanks-text"></p>
       <a class="back" href="/">Volver a la invitación</a>
     </div>
@@ -126,6 +126,12 @@
     const thanksVideo = document.getElementById('thanks-video');
 
     track('view_confirmar');
+
+    // Fetch the thank-you video only once the guest starts answering, so it is ready on submit.
+    form.addEventListener('focusin', () => {
+      thanksVideo.preload = 'auto';
+      thanksVideo.load();
+    }, { once: true });
 
     const choice = () => ({ yes: true, no: false }[form.elements.attending.value] ?? null);
     form.addEventListener('change', () => { guestsField.hidden = choice() !== true; });

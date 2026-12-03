@@ -5,3 +5,7 @@ skills-lock.json
 .gitignore
 supabase/
 tests/
+# Local tooling and work files: never publish them, whatever the deploy method
+.playwright-mcp/
+.superpowers/
+output/
