@@ -15,12 +15,17 @@ test('an empty list summarizes to zeros', () => {
   assert.deepEqual(summarizeRsvps([]), { parties: 0, headcount: 0, declined: 0 });
 });
 
-test('funnelRows lists all six event types in order, zero-filled', () => {
+test('funnelRows lists every event type in order, including video likes, zero-filled', () => {
   const rows = funnelRows([{ type: 'visit', total: 9, visitors: 4 }]);
   assert.deepEqual(rows.map((r) => r.type),
-    ['visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar']);
+    ['visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar', 'footer_like']);
   assert.deepEqual(rows[0], { type: 'visit', visitors: 4, total: 9 });
   assert.deepEqual(rows[1], { type: 'open_envelope', visitors: 0, total: 0 });
+});
+
+test('funnelRows keeps repeat video taps and distinct people as separate metrics', () => {
+  const rows = funnelRows([{ type: 'footer_like', total: '12', visitors: '3' }]);
+  assert.deepEqual(rows.find(row => row.type === 'footer_like'), { type: 'footer_like', total: 12, visitors: 3 });
 });
 
 test('funnelRows converts string counts from the API into numbers', () => {

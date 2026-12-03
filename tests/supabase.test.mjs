@@ -1,5 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { track, request, disableTracking, EVENT_TYPES, SUPABASE_KEY } from '../supabase.js';
 
 let calls;
@@ -54,7 +55,16 @@ test('track ignores unknown event types', async () => {
 test('every known event type is accepted', async () => {
   for (const type of EVENT_TYPES) track(type);
   await tick();
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, EVENT_TYPES.length);
+});
+
+test('new and existing database event allowlists match the client', () => {
+  for (const file of ['schema.sql', 'migrations/202612030001_footer_like.sql']) {
+    const sql = readFileSync(new URL(`../supabase/${file}`, import.meta.url), 'utf8');
+    const list = sql.match(/type\s+in\s*\(([\s\S]*?)\)/)[1];
+    const types = [...list.matchAll(/'([a-z_]+)'/g)].map(match => match[1]);
+    assert.deepEqual(types, [...EVENT_TYPES], file);
+  }
 });
 
 test('track does nothing once tracking is disabled', async () => {

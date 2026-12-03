@@ -1,5 +1,6 @@
 // Grad invitation — opening screen, text splitting, scroll-triggered animations and music.
 import { createMusic } from './music.js';
+import { createFooterReactions } from './footer-reactions.js';
 import { track } from './supabase.js';
 
 (() => {
@@ -173,6 +174,15 @@ import { track } from './supabase.js';
   const musicBtn = document.getElementById('music-toggle');
   const footerVideo = document.getElementById('footer-video');
   const footerIntro = document.getElementById('footer-intro');
+  const footerReactions = createFooterReactions({
+    intro: footerIntro,
+    audio: document.getElementById('footer-audio'),
+    soundButton: document.getElementById('footer-sound'),
+    likeButton: document.getElementById('footer-like'),
+    heartRow: document.getElementById('footer-heart-fireworks'),
+    soundHint: document.getElementById('footer-sound-hint'),
+    reduceMotion,
+  });
   let activeFooterVideo = footerIntro;
   const fireworkRows = document.querySelectorAll('.footer-firework');
   const cheerLines = document.querySelectorAll('.cheer-line');
@@ -299,6 +309,7 @@ import { track } from './supabase.js';
     const setPlayback = (video, visible) => {
       if (video === footerVideo) {
         footerVisible = visible;
+        footerReactions.setVisible(visible);
         syncFooterSound();
         video = activeFooterVideo;
       }

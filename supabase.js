@@ -6,6 +6,7 @@ export const SUPABASE_KEY = 'sb_publishable_atkqmYowetY3fOCz8aMa7A_n5fsIpYQ';
 
 export const EVENT_TYPES = Object.freeze([
   'visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar',
+  'footer_like',
 ]);
 
 /* Calls Supabase. Resolves the parsed JSON (null when empty); rejects with an Error carrying `.status`. */

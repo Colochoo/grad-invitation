@@ -71,9 +71,9 @@ button { font: inherit; color: inherit; }
   position: absolute;
   inset-inline: 0;
   top: var(--video-top);
-  /* The video and its 30% street extension fill 325.3 artboard units. */
-  height: clamp(0px, calc(100vh - 325.3 * var(--u)), calc(197.2 * var(--u)));
-  height: clamp(0px, calc(100dvh - 325.3 * var(--u)), calc(197.2 * var(--u)));
+  /* Reserve 325.3 units for the street and 80 for the heart bursts above these rows. */
+  height: clamp(0px, calc(100vh - 405.3 * var(--u)), calc(197.2 * var(--u)));
+  height: clamp(0px, calc(100dvh - 405.3 * var(--u)), calc(197.2 * var(--u)));
   transform: translateY(-100%);
   pointer-events: none;
 }
@@ -84,6 +84,32 @@ button { font: inherit; color: inherit; }
 .js .footer-firework { visibility: hidden; }
 .js .footer-firework.is-visible { visibility: visible; }
 .footer-firework img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.footer-heart-fireworks {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: calc(80 * var(--u));
+  pointer-events: none;
+}
+.heart-burst {
+  position: absolute;
+  overflow: visible;
+  transform: translate(-50%, -50%) rotate(var(--burst-rotation));
+  transform-origin: center;
+}
+.heart-dot {
+  fill: var(--spark-color);
+  filter: drop-shadow(0 0 3px var(--spark-color)) drop-shadow(0 0 5px var(--spark-color));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heart-dot-burst 1.8s cubic-bezier(.16, .8, .3, 1) both;
+}
+@keyframes heart-dot-burst {
+  0% { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.2); }
+  8% { opacity: 1; }
+  25%, 58% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translateY(12px) scale(.5); }
+}
 /* Cheer lines sit just above the street, in the white sky; each character bursts out like a firework. */
 .footer-cheer {
   position: absolute;
@@ -195,6 +221,54 @@ html:not(.js) .sound-toggle { display: none; }
 .sound-toggle svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: currentColor; }
 .sound-toggle .i-on, .sound-toggle[aria-pressed="true"] .i-off { display: none; }
 .sound-toggle[aria-pressed="true"] .i-on { display: block; }
+.footer-like {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.footer-like svg {
+  width: 46px;
+  height: 46px;
+  fill: transparent;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .65));
+}
+.footer-like[aria-pressed="true"] svg { fill: #fff; }
+.footer-like:focus-visible { outline: 2px solid #ff16ad; outline-offset: 4px; border-radius: 8px; }
+.footer-like[hidden], html:not(.js) .footer-like { display: none; }
+.footer-sound-hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 104px;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(23, 23, 23, .8);
+  color: #fff;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: sound-hint-float 1.4s ease-in-out infinite;
+}
+.footer-sound-hint[hidden] { display: none; }
+@keyframes sound-hint-float {
+  50% { transform: translate(-50%, -5px); }
+}
 
 .a {
   position: absolute;
@@ -245,6 +319,9 @@ img.a, video.a { height: auto; display: block; }
 .celebration-details::before { inset-inline-start: calc(15 * var(--u)); border-top-right-radius: 100% calc(44 * var(--u)); }
 .celebration-details::after  { inset-inline-end: calc(15 * var(--u));   border-top-left-radius: 100% calc(44 * var(--u)); }
 .divider { fill: var(--gold); display: block; overflow: visible; pointer-events: none; }
+/* Ink stamp: tilted 25° to the left, slightly translucent like pressed ink */
+.stamp { rotate: -25deg; opacity: .88; pointer-events: none; }
+
 .paper { position: absolute; inset: 0; background: var(--paper); border-radius: calc(3 * var(--u)); }
 
 /* Hero "Class of 2026": script + serif share one baseline */
@@ -633,7 +710,7 @@ html:not(.js) .cover { display: none; }
   .env-seal img { animation: none; }
   .gift-envelope, .float { animation: none !important; }
   .gift-envelope video { display: none; }
-  .sound-toggle:not(.music-toggle) { display: none; }
+  .heart-dot, .footer-sound-hint { animation: none; }
   .music-toggle { transition: none; }
   .falling-confetti { display: none; }
   .cover-title path { animation: none; fill: currentColor; stroke-width: 0; stroke-dashoffset: 0; }

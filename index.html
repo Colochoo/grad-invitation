@@ -155,6 +155,8 @@
         <img class="a tree" style="--x:-29.3;--y:0;--w:256.4" src="assets/img/tree.webp" alt="" loading="lazy">
         <img class="a campus-front" style="--x:0;--y:0;--w:375" src="assets/img/campus.webp" alt="" aria-hidden="true" loading="lazy">
       </div>
+      <!-- After .campus in DOM order so the stamp paints over the tree -->
+      <img class="a stamp" style="--x:22;--y:725;--w:120" src="assets/img/stamp-ingeniero.webp" alt="Sello universitario: Ingeniero en Ciencias Computacionales" width="640" height="640" loading="lazy">
       <img class="a float" style="--x:198;--y:420;--w:207;--fd:-3.5s" src="assets/img/confetti-envelope.webp" alt="" loading="lazy">
     </section>
 
@@ -219,6 +221,7 @@
         <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/footer-fireworks-still.webp">
         <img src="assets/img/footer-fireworks.webp" width="768" height="240" alt="" loading="lazy">
       </picture>
+      <div class="footer-heart-fireworks" id="footer-heart-fireworks"></div>
     </div>
     <!-- Cheer lines: burst in like a firework once the first firework starts, then swap 5s later. -->
     <div class="footer-cheer">
@@ -235,6 +238,10 @@
       <img class="footer-extension" src="assets/img/footer-street-extension-30.webp"
            width="960" height="192" alt="" loading="lazy" decoding="async">
       <audio id="footer-audio" src="assets/music/sound-playback-loop.mp3" loop preload="none"></audio>
+      <button class="footer-like" id="footer-like" type="button" aria-label="Me gusta el video" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+      </button>
+      <p class="footer-sound-hint" id="footer-sound-hint" role="status" hidden>Presioname --&gt;</p>
       <button class="sound-toggle" id="footer-sound" type="button" aria-label="Activar sonido" aria-pressed="false">
         <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

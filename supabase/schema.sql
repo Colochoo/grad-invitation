@@ -2,6 +2,7 @@
 -- Run once in the Supabase SQL editor (safe to re-run).
 -- BEFORE running: replace ADMIN_EMAIL_HERE (one place, in is_admin below) with the
 -- admin login email. Never commit the real email back into this file.
+-- Existing installations: apply migrations/202612030001_footer_like.sql to enable video likes.
 
 -- ---------- Tables ----------
 create table if not exists public.rsvps (
@@ -20,7 +21,7 @@ create table if not exists public.events (
   created_at timestamptz not null default now(),
   visitor_id uuid not null,
   type       text not null check (type in (
-    'visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar'
+    'visit', 'open_envelope', 'reach_end', 'music_toggle', 'click_confirmar', 'view_confirmar', 'footer_like'
   ))
 );
 
