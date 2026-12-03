@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Confirmar asistencia · Promoción 2026</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="/assets/icon-96.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400..700&family=Orbitron:wght@900&family=Share+Tech+Mono&display=swap">
+  <style>
+    :root { --gold: #d1a940; --ink: #171717; --paper: #f6f3ed; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #fff; color: var(--ink); }
+    body { min-height: 100dvh; font-family: "Ibarra Real Nova", "Times New Roman", serif; font-size: 18px; -webkit-font-smoothing: antialiased; }
+    .card {
+      width: min(100% - 32px, 440px);
+      margin: 16px auto;
+      padding: 20px 24px 32px;
+      border: 2px solid var(--gold);
+      text-align: center;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .top img { display: block; width: 44px; height: auto; transform: rotate(-15deg); }
+    .back-link {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
+      font: 400 12px "Share Tech Mono", monospace; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent;
+    }
+    .back-link:hover { border-bottom-color: var(--gold); }
+    h1 {
+      margin: 0; font: 900 clamp(24px, 8vw, 32px)/1.15 "Orbitron", sans-serif;
+      text-transform: uppercase; text-wrap: balance; text-shadow: 0 4px 10px rgba(0,0,0,.16);
+    }
+    .when { margin: 16px 0 28px; font: 600 19px/1.3 "Ibarra Real Nova", "Times New Roman", serif; letter-spacing: .02em; text-transform: uppercase; }
+    form { display: grid; gap: 22px; text-align: left; }
+    label, legend { font: 600 15px/1.3 "Ibarra Real Nova", serif; }
+    input[type="text"], input[type="number"] {
+      width: 100%; margin-top: 6px; padding: 12px; min-height: 48px;
+      border: 1.5px solid #bdb59f; border-radius: 2px; background: #fff; color: var(--ink); font: inherit;
+    }
+    input::placeholder { color: #8a8472; font-size: 13.5px; opacity: 1; }
+    fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+    .choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1.5px solid #bdb59f; border-radius: 2px; cursor: pointer; font-weight: 400; font-size: 18px; }
+    .choice:has(input:checked) { border-color: var(--gold); background: var(--paper); }
+    .choice input { width: 20px; height: 20px; accent-color: var(--ink); }
+    #guests-field[hidden] { display: none; }
+    button, .back {
+      min-height: 50px; padding: 0 18px; border: 0; border-radius: 2px; background: var(--gold); color: var(--ink);
+      font: 400 15px "Share Tech Mono", monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    }
+    button:disabled { opacity: .55; cursor: progress; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .error { min-height: 1.4em; margin: 0; color: #9b1c1c; font-size: 16px; }
+    .thanks { padding: 8px 0 4px; }
+    .thanks p { margin: 0 0 24px; font-size: 20px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top">
+      <img src="/assets/img/cap-grad.svg" alt="" width="392" height="268">
+      <a class="back-link" href="/">← Volver a la invitación</a>
+    </div>
+    <h1>Confirma tu asistencia</h1>
+    <p class="when">19 de diciembre · 5:00 PM<br>en mi hogar</p>
+
+    <form id="rsvp-form" novalidate>
+      <div>
+        <label for="name">Nombre del invitado o familia</label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="80" placeholder="Ej. Carlos Martínez o Familia Martínez López" required>
+      </div>
+      <fieldset>
+        <legend>¿Podrás asistir?</legend>
+        <label class="choice"><input type="radio" name="attending" value="yes"> ¡Sí, claro, voy a asistir!</label>
+        <label class="choice"><input type="radio" name="attending" value="no"> No podré asistir</label>
+      </fieldset>
+      <div id="guests-field" hidden>
+        <label for="guests">¿Cuántas personas asistirán? (contándote a ti)</label>
+        <input type="number" id="guests" name="guests" min="1" max="10" step="1" value="1" inputmode="numeric">
+      </div>
+      <p class="error" id="error" role="alert" aria-live="polite"></p>
+      <button type="submit" id="submit">Enviar</button>
+    </form>
+
+    <div class="thanks" id="thanks" hidden tabindex="-1">
+      <p id="thanks-text"></p>
+      <a class="back" href="/">Volver a la invitación</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { insertRow, track } from '/supabase.js';
+    import { validateRsvp } from '/rsvp.js';
+
+    const form = document.getElementById('rsvp-form');
+    const submit = document.getElementById('submit');
+    const errorBox = document.getElementById('error');
+    const guestsField = document.getElementById('guests-field');
+    const thanks = document.getElementById('thanks');
+
+    track('view_confirmar');
+
+    const choice = () => ({ yes: true, no: false }[form.elements.attending.value] ?? null);
+    form.addEventListener('change', () => { guestsField.hidden = choice() !== true; });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const result = validateRsvp({ name: form.elements.name.value, attending: choice(), guests: form.elements.guests.value });
+      if (!result.ok) { errorBox.textContent = result.error; return; }
+
+      errorBox.textContent = '';
+      submit.disabled = true;
+      submit.textContent = 'Enviando…';
+      try {
+        await insertRow('rsvps', result.row);
+      } catch {
+        errorBox.textContent = 'No pudimos enviar tu respuesta. Revisa tu conexión e inténtalo de nuevo.';
+        submit.disabled = false;
+        submit.textContent = 'Enviar';
+        return;
+      }
+      document.getElementById('thanks-text').textContent = result.row.attending
+        ? `¡Gracias, ${result.row.name}! Te esperamos el 19 de diciembre.`
+        : `Gracias por avisarnos, ${result.row.name}. ¡Te vamos a extrañar!`;
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+  </script>
+</body>
+</html>

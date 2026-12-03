@@ -1,5 +1,6 @@
 // Grad invitation — opening screen, text splitting, scroll-triggered animations and music.
 import { createMusic } from './music.js';
+import { track } from './supabase.js';
 
 (() => {
   const root = document.documentElement;
@@ -10,6 +11,7 @@ import { createMusic } from './music.js';
      data-split="type": characters pop in one after another (typewriter).
      Words stay unbroken; <br> line breaks are preserved; a hidden copy keeps
      the sentence readable for screen readers. */
+  const BURST_COLORS = ['#d1a940', '#e4a24a', '#5b8fd6', '#d9708f', '#f0c36a'];
   function splitText(el) {
     const mode = el.dataset.split;
     const base = Number(el.dataset.base || 0);
@@ -44,6 +46,14 @@ import { createMusic } from './music.js';
             c.className = 'ch';
             c.style.setProperty('--cdl', `${Math.round(base + Math.random() * spread)}ms`);
             c.style.setProperty('--cd', `${Math.round(dur * (0.8 + Math.random() * 0.4))}ms`);
+          } else if (mode === 'burst') {
+            const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
+            c.className = 'bs';
+            c.style.setProperty('--bx', (Math.cos(a) * r).toFixed(1));
+            c.style.setProperty('--by', (Math.sin(a) * r * .6).toFixed(1));
+            c.style.setProperty('--br', `${Math.round((Math.random() - .5) * 240)}deg`);
+            c.style.setProperty('--bc', BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)]);
+            c.style.setProperty('--bd', `${Math.round(index * 45 + Math.random() * 120)}ms`);
           } else if (mode === 'matrix') {
             c.className = 'mx';
             c.dataset.d = base + index * step;
@@ -63,6 +73,23 @@ import { createMusic } from './music.js';
     });
 
     el.replaceChildren(sr, visual);
+
+    if (mode === 'burst') {
+      // Sparks fly out from the middle of the phrase, like the tail of a firework.
+      const sparks = document.createElement('span');
+      sparks.className = 'sparks';
+      sparks.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + Math.random() * .3, r = 70 + Math.random() * 90;
+        const dot = document.createElement('i');
+        dot.style.setProperty('--sx', (Math.cos(a) * r * 1.4).toFixed(1));
+        dot.style.setProperty('--sy', (Math.sin(a) * r * .7).toFixed(1));
+        dot.style.setProperty('--bc', BURST_COLORS[i % BURST_COLORS.length]);
+        dot.style.setProperty('--sd', `${Math.round(Math.random() * 200)}ms`);
+        sparks.appendChild(dot);
+      }
+      el.appendChild(sparks);
+    }
   }
   document.querySelectorAll('[data-split]').forEach(splitText);
 
@@ -145,7 +172,21 @@ import { createMusic } from './music.js';
   /* Mute button: follows scroll direction until the footer video is fully in view. */
   const musicBtn = document.getElementById('music-toggle');
   const footerVideo = document.getElementById('footer-video');
+  const footerIntro = document.getElementById('footer-intro');
+  let activeFooterVideo = footerIntro;
   const fireworkRows = document.querySelectorAll('.footer-firework');
+  const cheerLines = document.querySelectorAll('.cheer-line');
+  /* Each line is shown for 6s, fades out for 1s, then the other takes over; the pair loops while the footer is in view. */
+  const CHEER_SHOW = 6000, CHEER_FADE = 1000;
+  function cheer(i) {
+    const line = cheerLines[i];
+    line.classList.add('is-on');
+    fireworkTimers.push(setTimeout(() => line.classList.add('is-off'), CHEER_SHOW));
+    fireworkTimers.push(setTimeout(() => {
+      line.classList.remove('is-on', 'is-off');
+      cheer((i + 1) % cheerLines.length);
+    }, CHEER_SHOW + CHEER_FADE));
+  }
   let fireworksReached = false;
   let fireworkTimers = [];
   /* Restart the 3, 5, and 7 second reveals each time the full footer is reached. */
@@ -155,20 +196,25 @@ import { createMusic } from './music.js';
     fireworkTimers.forEach(clearTimeout);
     fireworkTimers = [];
     if (!reached) {
+      cheerLines.forEach((l) => l.classList.remove('is-on', 'is-off'));
       fireworkRows.forEach((row) => row.classList.remove('is-visible'));
       return;
     }
-    [3000, 5000, 7000].forEach((delay, index) => {
+    /* Phrases start 1s after reaching the footer; the first firework follows 0.5s later. */
+    fireworkTimers.push(setTimeout(() => cheer(0), 1000));
+    [1500, 3500, 5500].forEach((delay, index) => {
       fireworkTimers.push(setTimeout(() => fireworkRows[index].classList.add('is-visible'), delay));
     });
   }
   musicBtn.addEventListener('click', () => {
+    track('music_toggle');
     const on = musicBtn.getAttribute('aria-pressed') !== 'true';
     music.setMuted(!on);
     musicBtn.setAttribute('aria-pressed', String(on));
     musicBtn.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
   });
 
+  let endTracked = false;
   function followScroll() {
     let queued = false;
     let lastY = window.scrollY;
@@ -180,9 +226,10 @@ import { createMusic } from './music.js';
         queued = false;
         music.select(musicPart());
         const y = window.scrollY;
-        const footerRect = footerVideo.getBoundingClientRect();
+        const footerRect = footerVideo.parentElement.getBoundingClientRect();
         const footerReached = footerRect.top <= Math.max(0, window.innerHeight - footerRect.height) + 1;
         syncFireworks(footerReached);
+        if (footerReached && !endTracked) { endTracked = true; track('reach_end'); }
         musicBtn.classList.toggle('is-footer', footerReached);
         if (footerReached || y <= 0) musicBtn.classList.remove('is-away');
         else if (Math.abs(y - lastY) >= 4) musicBtn.classList.toggle('is-away', y > lastY);
@@ -213,14 +260,52 @@ import { createMusic } from './music.js';
   for (const event of ['waiting', 'error']) {
     giftVideo.addEventListener(event, () => giftEnvelope.classList.remove('is-playing'));
   }
+
+  /* Play the intro once, accelerating with its progress; then loop the main video at 1×. */
+  let introRamp = 0;
+  function accelerateIntro() {
+    if (footerIntro.paused || footerIntro.ended) return;
+    if (Number.isFinite(footerIntro.duration) && footerIntro.duration > 0) {
+      footerIntro.playbackRate = 1 + 4 * Math.min(1, footerIntro.currentTime / footerIntro.duration);
+    }
+    introRamp = requestAnimationFrame(accelerateIntro);
+  }
+  footerIntro.addEventListener('play', () => {
+    footerVideo.preload = 'auto';
+    footerVideo.load();
+  }, { once: true });
+  footerIntro.addEventListener('playing', () => {
+    cancelAnimationFrame(introRamp);
+    accelerateIntro();
+  });
+  for (const event of ['pause', 'waiting', 'ended', 'error']) {
+    footerIntro.addEventListener(event, () => cancelAnimationFrame(introRamp));
+  }
+  footerIntro.addEventListener('ended', () => {
+    activeFooterVideo = footerVideo;
+    footerVideo.playbackRate = 1;
+    footerVideo.play().catch(() => {});
+  });
+  footerVideo.addEventListener('playing', () => {
+    footerIntro.hidden = true;
+    footerVideo.parentElement.classList.remove('is-intro');
+  });
+
   let videosStarted = false;
   function startVideos() {
-    if (videosStarted || reduceMotion) return;
+    if (videosStarted) return;
     videosStarted = true;
-    const videos = [heroVideo, giftVideo, footerVideo];
+    const videos = reduceMotion ? [footerVideo] : [heroVideo, giftVideo, footerVideo];
     const setPlayback = (video, visible) => {
-      if (visible && video.paused) video.play().catch(() => {});
-      else {
+      if (video === footerVideo) {
+        footerVisible = visible;
+        syncFooterSound();
+        video = activeFooterVideo;
+      }
+      if (reduceMotion) return;
+      if (visible) {
+        if (video.paused) video.play().catch(() => {});
+      } else {
         video.pause();
         if (video === giftVideo) giftEnvelope.classList.remove('is-playing');
       }
@@ -241,32 +326,34 @@ import { createMusic } from './music.js';
     }
   }
 
-  /* Footer sound: duck music only while the unmuted video is actually playing. */
+  /* A separate soundtrack loops across both muted clips and pauses offscreen. */
   const soundBtn = document.getElementById('footer-sound');
-  let footerVideoPlaying = false;
+  const footerAudio = document.getElementById('footer-audio');
+  let footerSoundEnabled = false;
+  let footerVisible = false;
   function syncFooterSound() {
-    const on = !footerVideo.muted;
-    music.setDucked(on && footerVideoPlaying);
-    soundBtn.setAttribute('aria-pressed', String(on));
-    soundBtn.setAttribute('aria-label', on ? 'Silenciar' : 'Activar sonido');
+    if (footerSoundEnabled && footerVisible && !document.hidden) {
+      if (footerAudio.paused) footerAudio.play().catch((error) => {
+        if (error.name === 'AbortError' || !footerVisible || document.hidden) return;
+        footerSoundEnabled = false;
+        syncFooterSound();
+      });
+    } else footerAudio.pause();
+    soundBtn.setAttribute('aria-pressed', String(footerSoundEnabled));
+    soundBtn.setAttribute('aria-label', footerSoundEnabled ? 'Silenciar' : 'Activar sonido');
   }
-  footerVideo.addEventListener('playing', () => {
-    footerVideoPlaying = true;
-    syncFooterSound();
-  });
+  footerAudio.addEventListener('playing', () => music.setDucked(true));
   for (const event of ['pause', 'waiting', 'error']) {
-    footerVideo.addEventListener(event, () => {
-      footerVideoPlaying = false;
-      syncFooterSound();
-    });
+    footerAudio.addEventListener(event, () => music.setDucked(false));
   }
-  footerVideo.addEventListener('error', () => { soundBtn.hidden = true; });
+  footerAudio.addEventListener('error', () => {
+    footerSoundEnabled = false;
+    syncFooterSound();
+    soundBtn.hidden = true;
+  });
+  document.addEventListener('visibilitychange', syncFooterSound);
   soundBtn.addEventListener('click', () => {
-    footerVideo.muted = !footerVideo.muted;
-    if (!footerVideo.muted) footerVideo.play().catch(() => {
-      footerVideo.muted = true;
-      syncFooterSound();
-    });
+    footerSoundEnabled = !footerSoundEnabled;
     syncFooterSound();
   });
 
@@ -276,6 +363,8 @@ import { createMusic } from './music.js';
   const paper = cover.querySelector('.env-paper');
   const invitation = document.getElementById('invitation');
   root.classList.add('cover-open');
+  track('visit');
+  document.getElementById('rsvp-link').addEventListener('click', () => track('click_confirmar'));
 
   if (!reduceMotion) {
     const confetti = document.getElementById('falling-confetti');
@@ -346,6 +435,7 @@ import { createMusic } from './music.js';
 
   openBtn.addEventListener('click', async () => {
     openBtn.disabled = true;
+    track('open_envelope');
     // The open button is the play button: inside the click the browser allows
     // audio, and part 1 starts fading in right away.
     if (music.unlock()) music.select(0);

@@ -27,8 +27,8 @@
   <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Corinthia&family=Ibarra+Real+Nova:ital,wght@0,400..700;1,600&family=Marcellus&family=Pinyon+Script&family=Share+Tech+Mono&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corinthia&family=Ibarra+Real+Nova:ital,wght@0,400..700;1,600&family=Marcellus&family=Pinyon+Script&family=Share+Tech+Mono&display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Corinthia&family=Ibarra+Real+Nova:ital,wght@0,400..700;1,600&family=Marcellus&family=Pinyon+Script&family=Share+Tech+Mono&family=Wendy+One&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corinthia&family=Ibarra+Real+Nova:ital,wght@0,400..700;1,600&family=Marcellus&family=Pinyon+Script&family=Share+Tech+Mono&family=Wendy+One&display=swap"></noscript>
   <link rel="preload" as="image" href="assets/img/envelope-open.webp">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -200,6 +200,7 @@
       <p class="a t f-mono up" id="cue-thanks" data-trigger style="--x:0;--y:518.3;--w:375;--fs:12.5;--lh:30.1"
          data-split="type" data-base="120" data-step="61">¡Será un gusto compartir contigo<br>este día tan importante!</p>
       <img class="a" style="--x:142.5;--y:583.2;--w:90" src="assets/img/cap-diploma-small.webp" alt="" loading="lazy">
+      <a class="a rsvp-btn fx-rise f-mono up" id="rsvp-link" href="/confirmar" data-trigger style="--x:77.5;--y:692;--w:220;--d:400ms">Confirmar asistencia</a>
     </section>
 
   </main>
@@ -219,13 +220,26 @@
         <img src="assets/img/footer-fireworks.webp" width="768" height="240" alt="" loading="lazy">
       </picture>
     </div>
-    <video id="footer-video" src="assets/video/video-footer.mp4" poster="assets/img/footer-street.webp"
-           width="848" height="566" muted loop playsinline preload="none" disablepictureinpicture
-           aria-label="Calle decorada con papel picado de colores"></video>
-    <button class="sound-toggle" id="footer-sound" type="button" aria-label="Activar sonido" aria-pressed="false">
-      <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
+    <!-- Cheer lines: burst in like a firework once the first firework starts, then swap 5s later. -->
+    <div class="footer-cheer">
+      <p class="cheer-line" data-split="burst">¡Ya estuvo de trabajar,<br>hoy nos toca vacilar!</p>
+      <p class="cheer-line" data-split="burst">¡Preparate pa’ gozar,<br>que esto apenas<br>va a empezar!</p>
+    </div>
+    <div class="footer-video is-intro">
+      <video id="footer-video" src="assets/video/video-footer.mp4" poster="assets/img/footer-street.webp"
+             width="848" height="566" muted loop playsinline preload="none" disablepictureinpicture
+             aria-label="Calle decorada con papel picado de colores"></video>
+      <video id="footer-intro" class="footer-intro" src="assets/video/video-footer-solo.mp4" poster="assets/img/footer-street.webp"
+             width="1536" height="1024" muted playsinline preload="none" disablepictureinpicture
+             aria-label="Introducción de la calle decorada con papel picado de colores"></video>
+      <img class="footer-extension" src="assets/img/footer-street-extension-30.webp"
+           width="960" height="192" alt="" loading="lazy" decoding="async">
+      <audio id="footer-audio" src="assets/music/sound-playback-loop.mp3" loop preload="none"></audio>
+      <button class="sound-toggle" id="footer-sound" type="button" aria-label="Activar sonido" aria-pressed="false">
+        <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
   </footer>
   </div>
 

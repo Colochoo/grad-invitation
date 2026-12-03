@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Panel · Confirmaciones</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#171717">
+  <link rel="icon" type="image/png" href="/assets/icon-96.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400..700&family=Pinyon+Script&family=Share+Tech+Mono&display=swap">
+  <style>
+    :root {
+      --gold: #d1a940; --gold-soft: #f5ebc9; --gold-deep: #6e5209;
+      --ink: #171717; --paper: #f6f3ed; --line: #e3ddcc; --muted: #5f5a4d; --danger: #9b1c1c;
+      --serif: "Ibarra Real Nova", "Times New Roman", serif;
+      --script: "Pinyon Script", cursive;
+      --mono: "Share Tech Mono", ui-monospace, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light; }
+    html, body { margin: 0; background: #fff; color: var(--ink); }
+    ::selection { background: var(--gold-soft); color: var(--ink); }
+    input { caret-color: var(--gold-deep); }
+    body { min-height: 100dvh; font: 17px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
+    main { width: min(100% - 32px, 1120px); margin: 0 auto; padding: 20px 0 72px; }
+    h1, h2 { margin: 0; font-weight: 600; }
+    h1 { font: 400 46px/1.05 var(--script); }
+    h2 { font-size: 21px; }
+    [hidden] { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    button { font: 600 15px var(--serif); cursor: pointer; touch-action: manipulation; }
+    button:disabled { opacity: .55; cursor: progress; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .btn { min-height: 44px; padding: 0 18px; border: 1.5px solid #bdb59f; border-radius: 2px; background: transparent; color: var(--ink); transition: background-color .15s ease-out, transform .1s ease-out; }
+    .btn:hover { background: var(--paper); }
+    .btn:active:not(:disabled) { transform: scale(.97); }
+    .btn.primary { border-color: var(--gold); background: var(--gold); }
+    .btn.primary:hover { background: #c79f33; }
+    .error { min-height: 1.4em; margin: 0; color: var(--danger); font-size: 16px; }
+
+    /* ---------- Login (same on every screen size) ---------- */
+    #login { width: min(100%, 400px); margin: max(6vh, 24px) auto 0; padding: 40px 28px 30px; border: 2px solid var(--gold); text-align: center; }
+    #login h1 { font-size: 44px; text-wrap: balance; }
+    .lede { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+    #login form { display: grid; gap: 16px; margin-top: 26px; text-align: left; }
+    #login label { font-weight: 600; font-size: 15px; }
+    #login input { width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 12px; border: 1.5px solid #bdb59f; border-radius: 2px; background: #fff; color: var(--ink); font: inherit; transition: border-color .15s ease-out, box-shadow .15s ease-out; }
+    #login input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .field { position: relative; }
+    .field input { padding-right: 88px; }
+    .reveal { position: absolute; right: 4px; bottom: 4px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 2px; background: transparent; color: var(--gold-deep); font-weight: 600; }
+    .reveal:hover { background: var(--gold-soft); }
+    #login .btn.primary { width: 100%; min-height: 50px; }
+    .loading { margin: 18vh 0 0; color: var(--muted); text-align: center; }
+
+    /* ---------- Dashboard ---------- */
+    .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 18px; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+    .sub span { margin-left: 12px; font: 400 14px var(--mono); }
+    .actions { display: flex; gap: 8px; }
+
+    .stats { display: grid; gap: 12px; margin-top: 18px; }
+    .stat { padding: 16px 18px; border: 1.5px solid var(--line); background: var(--paper); }
+    .stat b { display: block; font: 600 38px/1.05 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+    .stat span { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.3; }
+    .stat.hero { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .stat.hero b { color: var(--gold); font-size: 64px; }
+    .stat.hero span { color: #e6e0d0; font-size: 17px; }
+
+    .panel { margin-top: 28px; border-top: 2px solid var(--gold); padding-top: 14px; }
+    .panel h2 small { margin-left: 6px; color: var(--muted); font: 400 16px var(--mono); }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 15px; font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.num { font-family: var(--mono); font-size: 17px; }
+    td.name { font-weight: 600; overflow-wrap: anywhere; }
+    td.when { color: var(--muted); font-size: 15px; white-space: nowrap; }
+    .unit { display: none; }
+
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+    .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .badge.yes { background: var(--gold-soft); color: var(--gold-deep); }
+    .badge.no { background: #ece9e1; color: #4a463c; }
+
+    .btn.danger { min-height: 40px; padding: 0 12px; border-color: #c9a0a0; color: var(--danger); font-weight: 500; }
+    .btn.danger:hover { background: #fbeeee; }
+
+    .bar { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: var(--line); }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+    .empty { margin: 18px 0 0; padding: 22px; border: 1.5px dashed #bdb59f; color: var(--muted); text-align: center; }
+
+    .tabs { display: none; }
+
+    /* ---------- Desktop and tablet: sections side by side, table rows ---------- */
+    @media (min-width: 720px) {
+      main { width: min(100% - 64px, 1120px); padding-top: 36px; }
+      .stats { grid-template-columns: 1.5fr repeat(3, 1fr); align-items: stretch; }
+      .stat { display: flex; flex-direction: column; justify-content: flex-end; min-height: 120px; }
+      .stat.hero { min-height: 150px; }
+    }
+    @media (min-width: 720px) and (hover: hover) {
+      tbody tr:hover td { background: #fbf9f3; }
+    }
+    @media (min-width: 1000px) {
+      .panels { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+      .panel { margin-top: 36px; }
+      .panel-visits .num { white-space: nowrap; }
+    }
+
+    /* ---------- Phone: app bar, tabs, one section at a time, rows become cards ---------- */
+    @media (max-width: 719px) {
+      body { font-size: 16px; }
+      main { width: 100%; padding: 0 0 calc(40px + env(safe-area-inset-bottom)); }
+      h1 { font-size: 34px; }
+      #login { width: calc(100% - 32px); margin-top: 24px; }
+      #login h1 { font-size: 40px; }
+
+      .top { position: sticky; top: 0; z-index: 5; align-items: center; flex-wrap: nowrap; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--ink); color: #fff; }
+      .top .sub { display: none; }
+      .top h1 { color: var(--gold); }
+      .actions .btn { min-height: 44px; padding: 0 12px; border-color: #55503f; color: #fff; font-size: 14px; }
+      .actions .btn:hover { background: #2a2a2a; }
+      .actions .btn:focus-visible { outline-color: var(--gold); }
+      #dash-error { padding: 8px 16px 0; }
+
+      .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 16px 0; }
+      .stat { padding: 12px 10px; }
+      .stat b { font-size: 26px; }
+      .stat span { font-size: 14px; }
+      .stat.hero { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; padding: 16px 18px; }
+      .stat.hero b { font-size: 56px; order: 2; }
+      .stat.hero span { margin: 0; font-size: 18px; }
+
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 16px 16px 0; padding: 4px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 4px; }
+      .tabs button { min-height: 44px; border: 0; border-radius: 2px; background: transparent; color: var(--muted); }
+      .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+      .panels[data-view="rsvps"] .panel-visits, .panels[data-view="visits"] .panel-rsvps { display: none; }
+      .panel { margin: 18px 16px 0; padding-top: 12px; }
+
+      table, tbody { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { display: grid; }
+      td, th { display: block; padding: 0; border: 0; }
+      tbody tr { margin-top: 10px; padding: 14px; border: 1.5px solid var(--line); background: #fff; }
+
+      /* RSVP card: name + answer, then headcount, date, delete */
+      .panel-rsvps tr { grid-template-columns: auto 1fr auto; grid-template-areas: "name name answer" "count when action"; align-items: center; row-gap: 10px; column-gap: 10px; }
+      .panel-rsvps td.name { grid-area: name; font-size: 18px; }
+      .panel-rsvps td.answer { grid-area: answer; justify-self: end; }
+      .panel-rsvps td.count { grid-area: count; text-align: left; font: 400 16px var(--serif); }
+      .panel-rsvps td.count.none { display: none; }
+      .panel-rsvps td.count b { font: 400 18px var(--mono); }
+      .unit { display: inline; }
+      .panel-rsvps td.when { grid-area: when; }
+      .panel-rsvps td.count.none + td.when { grid-column: 1 / 3; }
+      .panel-rsvps td.action { grid-area: action; justify-self: end; }
+
+      /* Interaction row: label + bar, then two figures */
+      .panel-visits tr { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+      .panel-visits td.label { grid-column: 1 / -1; font-weight: 600; }
+      .panel-visits td.num { text-align: left; font-size: 20px; }
+      .panel-visits td.num::before { content: attr(data-label); display: block; color: var(--muted); font: 400 14px var(--serif); }
+      .empty { margin: 14px 0 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bar i { transition: width .7s cubic-bezier(.22, 1, .36, 1); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="loading" id="loading" role="status">Cargando…</p>
+
+    <section id="login" hidden aria-labelledby="login-title">
+      <h1 id="login-title">Panel de confirmaciones</h1>
+      <p class="lede">Entra para ver quién confirmó su asistencia.</p>
+      <form id="login-form">
+        <div>
+          <label for="email">Correo</label>
+          <input type="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div>
+          <label for="password">Contraseña</label>
+          <div class="field">
+            <input type="password" id="password" autocomplete="current-password" required>
+            <button type="button" class="reveal" id="reveal" aria-pressed="false" aria-controls="password">Mostrar</button>
+          </div>
+        </div>
+        <p class="error" id="login-error" role="alert" aria-live="polite"></p>
+        <button type="submit" class="btn primary" id="login-submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <header class="top">
+        <div>
+          <h1>Confirmaciones</h1>
+          <p class="sub">Promoción 2026, 19 de diciembre <span id="updated"></span></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="refresh">Actualizar</button>
+          <button type="button" class="btn" id="logout">Salir</button>
+        </div>
+      </header>
+      <p class="error" id="dash-error" role="alert" aria-live="polite"></p>
+
+      <div class="stats" id="totals"></div>
+
+      <div class="tabs" id="tabs">
+        <button type="button" data-view="rsvps" aria-pressed="true">Respuestas</button>
+        <button type="button" data-view="visits" aria-pressed="false">Visitas</button>
+      </div>
+
+      <div class="panels" id="panels" data-view="rsvps">
+        <section class="panel panel-rsvps" aria-labelledby="rsvps-title">
+          <h2 id="rsvps-title">Respuestas <small id="rsvp-count"></small></h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Nombre</th><th>Respuesta</th><th class="num">Personas</th><th>Fecha</th><th><span class="sr">Acciones</span></th></tr></thead>
+              <tbody id="rsvps"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="empty" hidden>Todavía no hay respuestas. Aparecerán aquí cuando tus invitados confirmen.</p>
+        </section>
+
+        <section class="panel panel-visits" aria-labelledby="visits-title">
+          <h2 id="visits-title">Visitas e interacciones</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Acción</th><th class="num">Personas distintas</th><th class="num">Veces</th></tr></thead>
+              <tbody id="funnel"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { request, disableTracking } from '/supabase.js';
+    import { summarizeRsvps, funnelRows } from '/stats.js';
+
+    const SESSION_KEY = 'admin-session';
+    const LABELS = {
+      visit: 'Visitaron la invitación',
+      open_envelope: 'Abrieron el sobre',
+      reach_end: 'Llegaron al final',
+      music_toggle: 'Tocaron la música',
+      click_confirmar: 'Tocaron «Confirmar asistencia»',
+      view_confirmar: 'Abrieron la página de confirmación',
+    };
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, text, className) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+
+    function getSession() {
+      try {
+        const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+        return session && session.expiresAt > Date.now() ? session : null;
+      } catch { return null; }
+    }
+    function showLogin(message = '') {
+      sessionStorage.removeItem(SESSION_KEY);
+      $('loading').hidden = true;
+      $('dashboard').hidden = true;
+      $('login').hidden = false;
+      $('login-error').textContent = message;
+    }
+
+    $('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = $('login-submit');
+      button.disabled = true;
+      button.textContent = 'Entrando…';
+      $('login-error').textContent = '';
+      try {
+        const auth = await request('/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          body: { email: $('email').value.trim(), password: $('password').value },
+        });
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          token: auth.access_token,
+          expiresAt: Date.now() + (auth.expires_in - 30) * 1000,
+        }));
+        disableTracking(); // the owner's visits stop counting in this browser
+        $('password').value = '';
+        await loadDashboard();
+      } catch (error) {
+        $('login-error').textContent = error.status === 400
+          ? 'Correo o contraseña incorrectos.'
+          : 'No pudimos entrar. Revisa tu conexión e inténtalo de nuevo.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Entrar';
+      }
+    });
+
+    $('reveal').addEventListener('click', () => {
+      const showing = $('password').type === 'text';
+      $('password').type = showing ? 'password' : 'text';
+      $('reveal').textContent = showing ? 'Mostrar' : 'Ocultar';
+      $('reveal').setAttribute('aria-pressed', String(!showing));
+    });
+
+    async function loadDashboard() {
+      const session = getSession();
+      if (!session) return showLogin('Tu sesión expiró. Entra de nuevo.');
+      $('dash-error').textContent = '';
+      const refresh = $('refresh');
+      refresh.disabled = true;
+      refresh.textContent = 'Actualizando…';
+      try {
+        await fetchAndRender(session);
+      } finally {
+        refresh.disabled = false;
+        refresh.textContent = 'Actualizar';
+        $('loading').hidden = true;
+      }
+    }
+
+    async function fetchAndRender(session) {
+      let rsvps, summary;
+      try {
+        [rsvps, summary] = await Promise.all([
+          request('/rest/v1/rsvps?select=id,created_at,name,attending,guests&order=created_at.desc&limit=1000', { token: session.token }),
+          request('/rest/v1/event_summary?select=*', { token: session.token }),
+        ]);
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) return showLogin('Tu sesión expiró. Entra de nuevo.');
+        $('login').hidden = true;
+        $('dashboard').hidden = false;
+        $('dash-error').textContent = 'No pudimos cargar los datos. Pulsa Actualizar para reintentar.';
+        return;
+      }
+      render(rsvps, summary, session.token);
+      $('updated').textContent = `Actualizado ${new Date().toLocaleTimeString('es', { timeStyle: 'short' })}`;
+      $('login').hidden = true;
+      $('dashboard').hidden = false;
+    }
+
+    function render(rsvps, summary, token) {
+      const totals = summarizeRsvps(rsvps);
+      const funnel = funnelRows(summary);
+      const visitors = funnel.find((row) => row.type === 'visit').visitors;
+      const firstPaint = $('dashboard').hidden; // bars grow in only when the dashboard first appears
+
+      const cards = [
+        [totals.headcount, 'Personas esperadas', 'hero'],
+        [totals.parties, 'Confirmaron que van'],
+        [totals.declined, 'No podrán asistir'],
+        [visitors, 'Abrieron la invitación'],
+      ];
+      $('totals').replaceChildren(...cards.map(([value, label, extra]) => {
+        const card = el('div', undefined, extra ? `stat ${extra}` : 'stat');
+        card.append(el('b', String(value)), el('span', label));
+        return card;
+      }));
+
+      $('funnel').replaceChildren(...funnel.map((row) => {
+        const tr = el('tr');
+        const label = el('td', undefined, 'label');
+        const bar = el('span', undefined, 'bar');
+        const fill = el('i');
+        const share = `${visitors ? Math.round((row.visitors / visitors) * 100) : 0}%`;
+        if (firstPaint) {
+          fill.style.width = '0%';
+          requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = share; }));
+        } else {
+          fill.style.width = share;
+        }
+        bar.append(fill);
+        label.append(el('span', LABELS[row.type]), bar);
+        const people = el('td', String(row.visitors), 'num');
+        people.dataset.label = 'Personas distintas';
+        const times = el('td', String(row.total), 'num');
+        times.dataset.label = 'Veces';
+        tr.append(label, people, times);
+        return tr;
+      }));
+
+      $('rsvp-count').textContent = rsvps.length ? `(${rsvps.length})` : '';
+      $('empty').hidden = rsvps.length > 0;
+      $('rsvps').replaceChildren(...rsvps.map((row) => {
+        const tr = el('tr');
+        const when = new Date(row.created_at).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
+        const remove = el('button', 'Borrar', 'btn danger');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `Borrar la respuesta de ${row.name}`);
+        remove.addEventListener('click', () => removeRsvp(row, token, remove));
+        const action = el('td', undefined, 'action');
+        action.append(remove);
+
+        const answer = el('td', undefined, 'answer');
+        answer.append(el('span', row.attending ? 'Sí' : 'No', row.attending ? 'badge yes' : 'badge no'));
+
+        const count = el('td', undefined, row.attending ? 'num count' : 'num count none');
+        if (row.attending) {
+          count.append(el('b', String(row.guests)), el('span', row.guests === 1 ? ' persona' : ' personas', 'unit'));
+        } else {
+          count.textContent = '—';
+        }
+
+        tr.append(el('td', row.name, 'name'), answer, count, el('td', when, 'when'), action);
+        return tr;
+      }));
+    }
+
+    async function removeRsvp(row, token, button) {
+      if (!window.confirm(`¿Borrar la respuesta de ${row.name}?`)) return;
+      button.disabled = true;
+      try {
+        await request(`/rest/v1/rsvps?id=eq.${encodeURIComponent(row.id)}`, { method: 'DELETE', token });
+        await loadDashboard();
+      } catch (error) {
+        button.disabled = false;
+        if (error.status === 401 || error.status === 403) return showLogin('Tu sesión expiró. Entra de nuevo.');
+        $('dash-error').textContent = 'No pudimos borrar la respuesta. Inténtalo de nuevo.';
+      }
+    }
+
+    $('tabs').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-view]');
+      if (!button) return;
+      $('panels').dataset.view = button.dataset.view;
+      for (const tab of $('tabs').children) tab.setAttribute('aria-pressed', String(tab === button));
+    });
+
+    $('refresh').addEventListener('click', loadDashboard);
+    $('logout').addEventListener('click', () => showLogin());
+
+    if (getSession()) loadDashboard(); else showLogin();
+  </script>
+</body>
+</html>

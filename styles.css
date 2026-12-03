@@ -71,9 +71,9 @@ button { font: inherit; color: inherit; }
   position: absolute;
   inset-inline: 0;
   top: var(--video-top);
-  /* The video is 250.3 artboard units tall; fit the overlapping rows above it. */
-  height: clamp(0px, calc(100vh - 250.3 * var(--u)), calc(197.2 * var(--u)));
-  height: clamp(0px, calc(100dvh - 250.3 * var(--u)), calc(197.2 * var(--u)));
+  /* The video and its 30% street extension fill 325.3 artboard units. */
+  height: clamp(0px, calc(100vh - 325.3 * var(--u)), calc(197.2 * var(--u)));
+  height: clamp(0px, calc(100dvh - 325.3 * var(--u)), calc(197.2 * var(--u)));
   transform: translateY(-100%);
   pointer-events: none;
 }
@@ -84,7 +84,67 @@ button { font: inherit; color: inherit; }
 .js .footer-firework { visibility: hidden; }
 .js .footer-firework.is-visible { visibility: visible; }
 .footer-firework img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Cheer lines sit just above the street, in the white sky; each character bursts out like a firework. */
+.footer-cheer {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: calc(var(--video-top) - 74 * var(--u));
+  height: calc(80 * var(--u));
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+}
+.cheer-line {
+  grid-area: 1 / 1;
+  position: relative;
+  margin: 0;
+  font: 400 calc(24 * var(--u)) / calc(27 * var(--u)) "Wendy One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  letter-spacing: .02em;
+  text-align: center;
+  color: #171717;
+  text-shadow: 0 0 .25em #fff, 0 0 .5em #fff;
+}
+.js .cheer-line:not(.is-on) { visibility: hidden; }
+.bs { display: inline-block; }
+.js .bs { opacity: 0; }
+.is-on .bs { animation: burstIn 1.5s cubic-bezier(.16, .84, .3, 1) var(--bd) both; }
+.is-on.is-off .bs { animation: burstOut .8s ease-in calc(var(--bd) * .25) both; }
+@keyframes burstIn {
+  0%   { opacity: 0; transform: translate(calc(var(--bx) * var(--u)), calc(var(--by) * var(--u))) rotate(var(--br)) scale(.2); color: var(--bc); text-shadow: 0 0 .5em var(--bc); }
+  45%  { opacity: 1; transform: translate(calc(var(--bx) * var(--u) * .12), calc(var(--by) * var(--u) * .12)) rotate(calc(var(--br) * .1)) scale(1.4); color: var(--bc); text-shadow: 0 0 .4em var(--bc), 0 0 .9em var(--bc); }
+  100% { opacity: 1; transform: none; color: #171717; text-shadow: 0 0 .25em #fff, 0 0 .5em #fff; }
+}
+/* Fade-out: letters warm to gold, drift up and dissolve, staggered like embers. */
+@keyframes burstOut {
+  from { opacity: 1; transform: none; color: #171717; text-shadow: 0 0 .25em #fff, 0 0 .5em #fff; }
+  to   { opacity: 0; transform: translateY(calc(-14 * var(--u))) scale(1.15); color: var(--bc); text-shadow: 0 0 .5em var(--bc), 0 0 1em var(--bc); }
+}
+.sparks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.sparks i {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--bc); box-shadow: 0 0 6px 1px var(--bc); opacity: 0;
+}
+.is-on .sparks i { animation: spark 1.3s ease-out var(--sd) both; }
+@keyframes spark {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1.2); }
+  100% { opacity: 0; transform: translate(calc(var(--sx) * var(--u)), calc(var(--sy) * var(--u))) scale(.2); }
+}
+.footer-video { position: relative; }
 .invitation-footer video { display: block; width: 100%; height: auto; }
+.footer-video.is-intro #footer-video { visibility: hidden; }
+.footer-video .footer-intro { position: absolute; inset: 0 0 auto; }
+.footer-video .footer-intro[hidden] { display: none; }
+/* Feather the image over the last 12 video units while retaining the 30% extension. */
+.footer-extension {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(87 * var(--u));
+  margin-top: calc(-12 * var(--u));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 calc(12 * var(--u)));
+  mask-image: linear-gradient(to bottom, transparent, #000 calc(12 * var(--u)));
+}
 /* Blend the white page into the video's pale sky without covering the buildings. */
 .invitation-footer::before {
   content: "";
@@ -199,8 +259,25 @@ img.a, video.a { height: auto; display: block; }
 .university-card {
   position: relative;
   margin-block-start: calc(12 * var(--u));
-  height: calc(695 * var(--u));
+  height: calc(750 * var(--u));
 }
+/* RSVP call to action under the gold frame; links to /confirmar. */
+.rsvp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  height: calc(46 * var(--u));
+  background: var(--gold);
+  color: #171717;
+  font-size: max(12px, calc(14 * var(--u)));
+  letter-spacing: .06em;
+  text-decoration: none;
+  text-align: center;
+  border-radius: calc(2 * var(--u));
+}
+.rsvp-btn:hover { background: #dcb957; }
+.rsvp-btn:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
 
 .celebration-details {
   position: relative;
@@ -549,6 +626,9 @@ html:not(.js) .cover { display: none; }
   .js .fx-grow, .js .fx-rise, .js .ch, .js .tw, .js .fx-wipe, .js .fx-drift, .js .fx-up {
     opacity: 1 !important; animation: none !important; clip-path: none !important; filter: none !important; transform: none !important;
   }
+  .js .bs { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .sparks { display: none; }
+  .cheer-line.is-off { visibility: hidden !important; }
   .js .celebration-time::before { transform: none; animation: none !important; }
   .env-seal img { animation: none; }
   .gift-envelope, .float { animation: none !important; }
