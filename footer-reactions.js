@@ -120,6 +120,10 @@ export function createFooterReactions({ intro, audio, soundButton, likeButton, h
   audio.addEventListener('playing', cancelReminder, { once: true });
   audio.addEventListener('error', cancelReminder, { once: true });
   document.addEventListener('visibilitychange', syncVisibility);
+  // Keep repeated taps on this control from opening a browser menu or double-click action.
+  for (const event of ['contextmenu', 'dblclick']) {
+    likeButton.addEventListener(event, event => event.preventDefault());
+  }
   likeButton.addEventListener('click', () => {
     track('footer_like');
     const wasLiked = likeButton.getAttribute('aria-pressed') === 'true';

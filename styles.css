@@ -225,19 +225,24 @@ html:not(.js) .sound-toggle { display: none; }
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: 36px;
+  bottom: 24px;
   transform: translateX(-50%);
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  padding: 5px;
+  width: 80px;
+  height: 80px;
+  padding: 17px;
   border: 0;
   background: transparent;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .footer-like svg {
+  pointer-events: none;
   width: 46px;
   height: 46px;
   fill: transparent;
@@ -252,22 +257,33 @@ html:not(.js) .sound-toggle { display: none; }
 .footer-sound-hint {
   position: absolute;
   z-index: 3;
-  left: 50%;
-  bottom: 104px;
+  right: 64px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  padding: 7px 12px;
+  padding: 6px 10px;
   border-radius: 12px;
   background: rgba(23, 23, 23, .8);
   color: #fff;
   font: 600 13px/1.4 system-ui, sans-serif;
   white-space: nowrap;
   pointer-events: none;
-  transform: translateX(-50%);
   animation: sound-hint-float 1.4s ease-in-out infinite;
+}
+.footer-sound-hint svg {
+  width: 26px;
+  height: 16px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .footer-sound-hint[hidden] { display: none; }
 @keyframes sound-hint-float {
-  50% { transform: translate(-50%, -5px); }
+  50% { transform: translateX(4px); }
 }
 
 .a {
@@ -319,8 +335,40 @@ img.a, video.a { height: auto; display: block; }
 .celebration-details::before { inset-inline-start: calc(15 * var(--u)); border-top-right-radius: 100% calc(44 * var(--u)); }
 .celebration-details::after  { inset-inline-end: calc(15 * var(--u));   border-top-left-radius: 100% calc(44 * var(--u)); }
 .divider { fill: var(--gold); display: block; overflow: visible; pointer-events: none; }
-/* Ink stamp: tilted 25° to the left, slightly translucent like pressed ink */
-.stamp { rotate: -25deg; opacity: .88; pointer-events: none; }
+/* Ink stamp: tilted 25° to the left, slightly translucent like pressed ink.
+   When scrolled into view a wooden stamp lands on the spot, presses, leaves the imprint and lifts away. */
+.stamp-fx { aspect-ratio: 1; z-index: 2; pointer-events: none; }
+.stamp { display: block; width: 100%; height: auto; rotate: -25deg; opacity: .88; }
+.stamp-tool {
+  position: absolute;
+  /* base contact point (50% 83% of the photo) sits on the stamp's centre */
+  left: calc(-4 * var(--u)); top: calc(-102 * var(--u)); width: calc(129 * var(--u)); height: auto;
+  transform-origin: 50% 83%;
+  rotate: -25deg;
+  opacity: 0;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, .28));
+}
+.js .stamp { opacity: 0; }
+.is-in .stamp      { animation: stamp-ink 3.4s linear both; }
+.is-in .stamp-tool { animation: stamp-tool 3.4s linear both; }
+
+@keyframes stamp-tool {
+  0%   { opacity: 0; translate: calc(70 * var(--u)) calc(-110 * var(--u)); scale: 1.3; animation-timing-function: ease-out; }
+  14%  { opacity: 1; }
+  30%  { opacity: 1; translate: calc(8 * var(--u)) calc(-46 * var(--u)); scale: 1.12; animation-timing-function: ease-in-out; }
+  44%  { translate: calc(3 * var(--u)) calc(-40 * var(--u)); scale: 1.1; animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  52%  { translate: 0 0; scale: 1; animation-timing-function: ease-out; }
+  57%  { translate: 0 calc(2 * var(--u)); scale: .975; animation-timing-function: ease-out; }
+  64%  { translate: 0 0; scale: 1; animation-timing-function: ease-in-out; }
+  72%  { translate: 0 0; scale: 1; animation-timing-function: ease-in; }
+  86%  { opacity: 1; translate: 0 calc(-44 * var(--u)); scale: 1.14; animation-timing-function: ease-in; }
+  100% { opacity: 0; translate: calc(60 * var(--u)) calc(-120 * var(--u)); scale: 1.3; }
+}
+@keyframes stamp-ink {
+  0%, 51% { opacity: 0; scale: 1.06; }
+  57%     { opacity: .96; scale: 1; animation-timing-function: ease-out; }
+  100%    { opacity: .88; scale: 1; }
+}
 
 .paper { position: absolute; inset: 0; background: var(--paper); border-radius: calc(3 * var(--u)); }
 
@@ -709,6 +757,8 @@ html:not(.js) .cover { display: none; }
   .js .celebration-time::before { transform: none; animation: none !important; }
   .env-seal img { animation: none; }
   .gift-envelope, .float { animation: none !important; }
+  .js .stamp { opacity: .88; animation: none !important; }
+  .stamp-tool { display: none; }
   .gift-envelope video { display: none; }
   .heart-dot, .footer-sound-hint { animation: none; }
   .music-toggle { transition: none; }

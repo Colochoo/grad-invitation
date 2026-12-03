@@ -14,28 +14,26 @@
   <style>
     :root { --gold: #d1a940; --ink: #171717; --paper: #f6f3ed; }
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body { margin: 0; background: #fff; color: var(--ink); }
-    body { min-height: 100dvh; font-family: "Ibarra Real Nova", "Times New Roman", serif; font-size: 18px; -webkit-font-smoothing: antialiased; }
+    body { min-height: 100dvh; padding: 16px 0; font-family: "Ibarra Real Nova", "Times New Roman", serif; font-size: 18px; -webkit-font-smoothing: antialiased; }
     .card {
       width: min(100% - 32px, 440px);
-      margin: 16px auto;
-      padding: 20px 24px 32px;
+      margin: 0 auto;
+      padding: 6px 24px 32px;
       border: 2px solid var(--gold);
       text-align: center;
     }
-    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .top { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 8px; }
     .top img { display: block; width: 44px; height: auto; transform: rotate(-15deg); }
-    .back-link {
-      display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
-      font: 400 12px "Share Tech Mono", monospace; letter-spacing: .06em; text-transform: uppercase;
-      color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent;
-    }
-    .back-link:hover { border-bottom-color: var(--gold); }
-    h1 {
+    h1, .thanks h2 {
       margin: 0; font: 900 clamp(24px, 8vw, 32px)/1.15 "Orbitron", sans-serif;
       text-transform: uppercase; text-wrap: balance; text-shadow: 0 4px 10px rgba(0,0,0,.16);
     }
-    .when { margin: 16px 0 28px; font: 600 19px/1.3 "Ibarra Real Nova", "Times New Roman", serif; letter-spacing: .02em; text-transform: uppercase; }
+    .divider { display: flex; align-items: center; gap: 8px; width: 60%; margin: 14px auto 0; color: #b9984e; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: currentColor; }
+    .divider span { width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); }
+    .when { margin: 14px 0 28px; font: 600 19px/1.3 "Ibarra Real Nova", "Times New Roman", serif; letter-spacing: .02em; text-transform: uppercase; }
     form { display: grid; gap: 22px; text-align: left; }
     label, legend { font: 600 15px/1.3 "Ibarra Real Nova", serif; }
     input[type="text"], input[type="number"] {
@@ -46,8 +44,17 @@
     fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
     .choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1.5px solid #bdb59f; border-radius: 2px; cursor: pointer; font-weight: 400; font-size: 18px; }
     .choice:has(input:checked) { border-color: var(--gold); background: var(--paper); }
+    .choice-icon { margin-inline-start: auto; width: 28px; height: 28px; flex: none; }
     .choice input { width: 20px; height: 20px; accent-color: var(--ink); }
-    #guests-field[hidden] { display: none; }
+    .stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; margin-top: 6px; }
+    .stepper input { margin: 0; min-height: 52px; text-align: center; font-size: 22px; -moz-appearance: textfield; appearance: textfield; }
+    .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .step {
+      min-height: 52px; padding: 0; border: 1.5px solid #bdb59f; background: #fff; color: var(--ink);
+      font: 400 26px/1 "Share Tech Mono", monospace; letter-spacing: 0;
+    }
+    .step:hover:not(:disabled) { border-color: var(--gold); background: var(--paper); }
+    .step:disabled { opacity: .35; cursor: not-allowed; }
     button, .back {
       min-height: 50px; padding: 0 18px; border: 0; border-radius: 2px; background: var(--gold); color: var(--ink);
       font: 400 15px "Share Tech Mono", monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
@@ -57,16 +64,22 @@
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     .error { min-height: 1.4em; margin: 0; color: #9b1c1c; font-size: 16px; }
     .thanks { padding: 8px 0 4px; }
-    .thanks p { margin: 0 0 24px; font-size: 20px; line-height: 1.5; }
+    .thanks:focus { outline: none; }
+    .thanks h2 { font-size: clamp(15px, 5.2vw, 24px); white-space: nowrap; }
+    /* Video height is whatever the viewport leaves after the fixed chrome, so the screen never scrolls */
+    .thanks video { display: block; height: clamp(160px, calc(100dvh - 400px), 340px); aspect-ratio: 504 / 850; margin: 14px auto; border-radius: 2px; background: var(--paper); }
+    .thanks .back { min-height: 38px; padding: 0 14px; font-size: 12px; }
+    .thanks p { margin: 0 0 18px; font-size: 18px; line-height: 1.4; white-space: pre-line; }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="top">
       <img src="/assets/img/cap-grad.svg" alt="" width="392" height="268">
-      <a class="back-link" href="/">← Volver a la invitación</a>
     </div>
+    <div id="rsvp-view">
     <h1>Confirma tu asistencia</h1>
+    <div class="divider" aria-hidden="true"><span></span></div>
     <p class="when">19 de diciembre · 5:00 PM<br>en mi hogar</p>
 
     <form id="rsvp-form" novalidate>
@@ -76,18 +89,25 @@
       </div>
       <fieldset>
         <legend>¿Podrás asistir?</legend>
-        <label class="choice"><input type="radio" name="attending" value="yes"> ¡Sí, claro, voy a asistir!</label>
+        <label class="choice"><input type="radio" name="attending" value="yes"> ¡Sí, claro, voy a asistir! <img class="choice-icon" src="/assets/img/party-icon.svg" alt="" width="28" height="28"></label>
         <label class="choice"><input type="radio" name="attending" value="no"> No podré asistir</label>
       </fieldset>
       <div id="guests-field" hidden>
         <label for="guests">¿Cuántas personas asistirán? (contándote a ti)</label>
-        <input type="number" id="guests" name="guests" min="1" max="10" step="1" value="1" inputmode="numeric">
+        <div class="stepper">
+          <button type="button" class="step" data-step="-1" aria-label="Quitar una persona">−</button>
+          <input type="number" id="guests" name="guests" min="1" max="10" step="1" value="1" inputmode="numeric">
+          <button type="button" class="step" data-step="1" aria-label="Agregar una persona">+</button>
+        </div>
       </div>
       <p class="error" id="error" role="alert" aria-live="polite"></p>
       <button type="submit" id="submit">Enviar</button>
     </form>
+    </div>
 
     <div class="thanks" id="thanks" hidden tabindex="-1">
+      <h2 id="thanks-title">Ok... Te anoto</h2>
+      <video id="thanks-video" src="/assets/video/anotandote.mp4" loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <p id="thanks-text"></p>
       <a class="back" href="/">Volver a la invitación</a>
     </div>
@@ -101,12 +121,29 @@
     const submit = document.getElementById('submit');
     const errorBox = document.getElementById('error');
     const guestsField = document.getElementById('guests-field');
+    const view = document.getElementById('rsvp-view');
     const thanks = document.getElementById('thanks');
+    const thanksVideo = document.getElementById('thanks-video');
 
     track('view_confirmar');
 
     const choice = () => ({ yes: true, no: false }[form.elements.attending.value] ?? null);
     form.addEventListener('change', () => { guestsField.hidden = choice() !== true; });
+
+    const guests = form.elements.guests;
+    const steps = guestsField.querySelectorAll('.step');
+    const syncSteps = () => {
+      const n = Number(guests.value);
+      steps[0].disabled = n <= Number(guests.min);
+      steps[1].disabled = n >= Number(guests.max);
+    };
+    steps.forEach((btn) => btn.addEventListener('click', () => {
+      const next = (Number(guests.value) || Number(guests.min)) + Number(btn.dataset.step);
+      guests.value = Math.min(Number(guests.max), Math.max(Number(guests.min), next));
+      syncSteps();
+    }));
+    guests.addEventListener('input', syncSteps);
+    syncSteps();
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -125,12 +162,14 @@
         submit.textContent = 'Enviar';
         return;
       }
+      document.getElementById('thanks-title').textContent = result.row.attending ? 'Ok... Te anoto' : 'Ok... Más comida!';
       document.getElementById('thanks-text').textContent = result.row.attending
-        ? `¡Gracias, ${result.row.name}! Te esperamos el 19 de diciembre.`
-        : `Gracias por avisarnos, ${result.row.name}. ¡Te vamos a extrañar!`;
-      form.hidden = true;
+        ? `¡Gracias, ${result.row.name}!\nTe esperamos el 19 de diciembre.`
+        : `Gracias por avisarnos, ${result.row.name}.\n¡Te vamos a extrañar!`;
+      view.hidden = true;
       thanks.hidden = false;
       thanks.focus();
+      thanksVideo.play().catch(() => { thanksVideo.muted = true; thanksVideo.play().catch(() => {}); });
     });
   </script>
 </body>

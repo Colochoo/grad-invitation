@@ -118,6 +118,21 @@ test('every tap posts one video-like event and reuses the visitor id', t => {
   assert.ok(h.calls.every(call => call.init.keepalive));
 });
 
+test('browser menus and double-click defaults are suppressed without swallowing repeated likes', t => {
+  const h = setup(t);
+  for (const type of ['contextmenu', 'dblclick']) {
+    const event = new Event(type, { cancelable: true });
+    assert.equal(h.likeButton.dispatchEvent(event), false);
+    assert.equal(event.defaultPrevented, true);
+  }
+  assert.equal(h.calls.length, 0);
+  h.click(h.likeButton);
+  h.click(h.likeButton);
+  h.click(h.likeButton);
+  assert.equal(h.calls.length, 3);
+  assert.equal(h.heartRow.children.length, 3);
+});
+
 test('admin tracking exclusion still permits the local reaction animation', t => {
   const h = setup(t);
   h.store.set('no-track', '1');
