@@ -84,7 +84,7 @@ export function createFooterReactions({ intro, audio, soundButton, likeButton, h
     const rotation = Math.random() * 70 - 35;
     const radians = rotation * Math.PI / 180;
     const rotationScale = Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians));
-    const footprint = Math.min(width - 16, height - 16, 76) * (.85 + Math.random() * .15);
+    const footprint = Math.min(width - 16, height - 16, 114) * (.85 + Math.random() * .15);
     const size = footprint / rotationScale;
     const inset = footprint / 2 + 8;
     const x = inset + Math.random() * Math.max(0, width - inset * 2);
