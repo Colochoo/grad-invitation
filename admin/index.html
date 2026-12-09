@@ -7,6 +7,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#171717">
   <link rel="icon" type="image/png" href="/assets/icon-96.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Confirmaciones">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400..700&family=Pinyon+Script&family=Share+Tech+Mono&display=swap">
@@ -47,10 +49,13 @@
 
     /* ---------- Login (same on every screen size) ---------- */
     #login { width: min(100%, 400px); margin: max(6vh, 24px) auto 0; padding: 40px 28px 30px; border: 2px solid var(--gold); text-align: center; }
+    .login-cap { display: block; width: 76px; height: auto; margin: 0 auto 14px; }
     #login h1 { font-size: 44px; text-wrap: balance; }
     .lede { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
     #login form { display: grid; gap: 16px; margin-top: 26px; text-align: left; }
     #login label { font-weight: 600; font-size: 15px; }
+    #login .remember { display: flex; align-items: center; gap: 9px; font-weight: 400; }
+    #login .remember input { width: 18px; min-height: 18px; margin: 0; accent-color: var(--gold); }
     #login input { width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 12px; border: 1.5px solid #bdb59f; border-radius: 2px; background: #fff; color: var(--ink); font: inherit; transition: border-color .15s ease-out, box-shadow .15s ease-out; }
     #login input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--gold-soft); }
     .field { position: relative; }
@@ -212,8 +217,12 @@
       body { font-size: 16px; }
       main { width: 100%; padding: 0 0 calc(40px + env(safe-area-inset-bottom)); }
       h1 { font-size: 34px; }
-      #login { width: calc(100% - 32px); margin-top: 24px; }
-      #login h1 { font-size: 40px; }
+      #login { position: relative; display: flex; width: 100%; min-height: 100vh; min-height: 100dvh; flex-direction: column; justify-content: center; margin: 0; padding: max(40px, env(safe-area-inset-top)) 28px max(40px, env(safe-area-inset-bottom)); border: 0; }
+      #login::before { position: absolute; inset: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); border: 2px solid var(--gold); content: ""; pointer-events: none; }
+      #login > * { position: relative; }
+      #login h1 { font-size: 40px; text-wrap: balance; }
+      #login .lede { max-width: 30ch; margin-inline: auto; }
+      #login form { width: min(100%, 400px); margin: 28px auto 0; }
 
       .top { position: sticky; top: 0; z-index: 5; align-items: center; flex-wrap: nowrap; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--ink); color: #fff; }
       .top > div:first-child { flex: 1; min-width: 0; }
@@ -317,6 +326,7 @@
     <p class="loading" id="loading" role="status">Cargando…</p>
 
     <section id="login" hidden aria-labelledby="login-title">
+      <img class="login-cap" src="/assets/img/cap-grad.svg" alt="">
       <h1 id="login-title">Panel de confirmaciones</h1>
       <p class="lede">Entra para ver quién confirmó su asistencia.</p>
       <form id="login-form">
@@ -331,6 +341,7 @@
             <button type="button" class="reveal" id="reveal" aria-pressed="false" aria-controls="password"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="lbl">Mostrar</span></button>
           </div>
         </div>
+        <label class="remember" for="remember-device"><input type="checkbox" id="remember-device"><span>Recordar este dispositivo</span></label>
         <p class="error" id="login-error" role="alert" aria-live="polite"></p>
         <button type="submit" class="btn primary" id="login-submit"><svg class="ic" aria-hidden="true"><use href="#i-log-in"/></svg><span class="lbl">Entrar</span></button>
       </form>
@@ -529,16 +540,56 @@
 
     /* ---------- Session gate: nothing is requested or drawn without a valid admin session ---------- */
     let signedIn = false;
-    function getSession() {
-      try {
-        const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
-        return session && session.expiresAt > Date.now() ? session : null;
-      } catch { return null; }
+    function clearSession(storage = sessionStorage) {
+      try { storage.removeItem(SESSION_KEY); } catch { /* storage unavailable */ }
     }
-    function showLogin(message = signedIn ? EXPIRED : '') {
+    function saveSession(session, storage) {
+      storage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
+    function storedSession() {
+      try {
+        const tabSession = sessionStorage.getItem(SESSION_KEY);
+        if (tabSession) return { session: JSON.parse(tabSession), storage: sessionStorage };
+        const deviceSession = localStorage.getItem(SESSION_KEY);
+        if (deviceSession) return { session: JSON.parse(deviceSession), storage: localStorage };
+      } catch { clearSession(sessionStorage); clearSession(localStorage); }
+      return null;
+    }
+    let sessionRefresh = null;
+    async function getSession() {
+      if (sessionRefresh) return sessionRefresh;
+      const stored = storedSession();
+      if (!stored) return null;
+      const { session, storage } = stored;
+      if (session.expiresAt > Date.now() + 5000) return session;
+      if (!session.refreshToken) { clearSession(storage); return null; }
+      sessionRefresh = (async () => {
+        try {
+          const auth = await request('/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST', body: { refresh_token: session.refreshToken },
+          });
+          const renewed = {
+            token: auth.access_token,
+            refreshToken: auth.refresh_token,
+            expiresAt: Date.now() + (auth.expires_in - 30) * 1000,
+          };
+          saveSession(renewed, storage);
+          return renewed;
+        } catch (error) {
+          if (error.status === 400 || isAuthError(error)) clearSession(storage);
+          throw error;
+        }
+      })();
+      try {
+        return await sessionRefresh;
+      } finally {
+        sessionRefresh = null;
+      }
+    }
+    function showLogin(message = signedIn ? EXPIRED : '', { clearStored = true } = {}) {
       signedIn = false;
       navId++; // drop any request still in flight
-      sessionStorage.removeItem(SESSION_KEY);
+      if (clearStored) { clearSession(sessionStorage); clearSession(localStorage); }
       for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
       $('edit-form').reset();
       for (const node of document.querySelectorAll('[data-wipe]')) node.replaceChildren(); // no names left in the hidden page
@@ -562,10 +613,14 @@
           method: 'POST',
           body: { email: $('email').value.trim(), password: $('password').value },
         });
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        const session = {
           token: auth.access_token,
+          refreshToken: auth.refresh_token,
           expiresAt: Date.now() + (auth.expires_in - 30) * 1000,
-        }));
+        };
+        const remember = $('remember-device').checked;
+        saveSession(session, remember ? localStorage : sessionStorage);
+        clearSession(remember ? sessionStorage : localStorage);
         disableTracking(); // the owner's visits stop counting in this browser
         $('password').value = '';
         await route(); // same URL the admin asked for
@@ -670,7 +725,13 @@
     };
 
     async function route({ focus = false } = {}) {
-      const session = getSession();
+      let session;
+      try {
+        session = await getSession();
+      } catch {
+        if (!storedSession()) return showLogin(EXPIRED);
+        return showLogin('No pudimos comprobar la sesión. Revisa tu conexión e inténtalo de nuevo.', { clearStored: false });
+      }
       if (!session) return showLogin();
       signedIn = true;
       const current = parseRoute();
@@ -975,7 +1036,13 @@
     }
 
     async function runAction({ dialog, submit, label, errorBox, failMessage, action, after = () => route() }) {
-      const session = getSession();
+      let session;
+      try { session = await getSession(); }
+      catch {
+        if (!storedSession()) { dialog?.close(); return showLogin(EXPIRED); }
+        errorBox.textContent = 'No pudimos comprobar la sesión. Revisa tu conexión e inténtalo de nuevo.';
+        return;
+      }
       if (!session) { dialog?.close(); return showLogin(EXPIRED); }
       busy = true;
       submit.disabled = true;
