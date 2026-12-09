@@ -1,10 +1,12 @@
 -- RSVP + visit stats schema for the graduation invitation.
 -- Run once in the Supabase SQL editor (safe to re-run).
--- BEFORE running: replace ADMIN_EMAIL_HERE (one place, in is_admin below) with the
--- admin login email. Never commit the real email back into this file.
+-- BEFORE running: replace OWNER_EMAIL_HERE (one place, in the admins seed below) with the
+-- owner's login email. Never commit the real email back into this file.
+-- The owner adds and removes the other admins from /admin/administradores.
 -- Existing installations: apply migrations/202612030002_visit_time_and_sound.sql for all analytics additions,
 -- then migrations/202612080001_rsvp_children_and_log.sql for children, admin edits and the change log,
--- then migrations/202612080002_rsvp_people_names.sql for the names of the people in each response.
+-- then migrations/202612080002_rsvp_people_names.sql for the names of the people in each response,
+-- then migrations/202612090001_admin_users.sql for the admins table (replaces the hard-coded admin email).
 
 -- ---------- Tables ----------
 create or replace function public.valid_people_names(names text[]) returns boolean
@@ -62,11 +64,30 @@ create table if not exists public.events (
   )
 );
 
--- ---------- Admin check ----------
+-- ---------- Admins: who may use /admin (the owner manages this list from the panel) ----------
+create table if not exists public.admins (
+  email      text primary key
+             constraint admins_email_valid check (
+               email = lower(btrim(email)) and char_length(email) <= 254 and email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$'),
+  is_owner   boolean not null default false,
+  added_by   text default (auth.jwt() ->> 'email'),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists admins_single_owner on public.admins ((true)) where is_owner;
+insert into public.admins (email, is_owner) values ('OWNER_EMAIL_HERE', true)
+  on conflict (email) do update set is_owner = true;
+
+-- security definer: the table is owner-only to read, but every admin must be able to ask "am I an admin?"
 create or replace function public.is_admin() returns boolean
-language sql stable as $$
-  select coalesce((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_HERE', false)
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where email = lower(coalesce(auth.jwt() ->> 'email', '')))
 $$;
+create or replace function public.is_owner() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where is_owner and email = lower(coalesce(auth.jwt() ->> 'email', '')))
+$$;
+revoke all on function public.is_admin(), public.is_owner() from public, anon;
+grant execute on function public.is_admin(), public.is_owner() to authenticated;
 
 -- ---------- Change log trigger ----------
 create or replace function public.log_rsvp_change() returns trigger
@@ -101,14 +122,17 @@ create or replace view public.event_summary with (security_invoker = true) as
 alter table public.rsvps  enable row level security;
 alter table public.events enable row level security;
 alter table public.rsvp_log enable row level security;
+alter table public.admins enable row level security;
 
-revoke all on public.rsvps, public.events, public.event_summary, public.rsvp_log from anon, authenticated;
+revoke all on public.rsvps, public.events, public.event_summary, public.rsvp_log, public.admins from anon, authenticated;
 
 grant insert (name, attending, guests) on public.rsvps  to anon;
 grant insert (visitor_id, type, duration_ms) on public.events to anon;
 grant select, delete on public.rsvps   to authenticated;
 grant update (name, guests, children, adult_names, child_names) on public.rsvps to authenticated;  -- created_at is never editable
 grant select on public.rsvp_log to authenticated;
+grant select, delete on public.admins to authenticated;
+grant insert (email) on public.admins to authenticated;  -- is_owner can never be set from the panel
 grant select on public.events, public.event_summary to authenticated;
 
 -- ---------- Row Level Security policies ----------
@@ -119,6 +143,9 @@ drop policy if exists "admin deletes rsvps" on public.rsvps;
 drop policy if exists "admin updates rsvps" on public.rsvps;
 drop policy if exists "admin reads rsvp log" on public.rsvp_log;
 drop policy if exists "admin reads events"  on public.events;
+drop policy if exists "owner reads admins"   on public.admins;
+drop policy if exists "owner adds admins"    on public.admins;
+drop policy if exists "owner removes admins" on public.admins;
 
 create policy "guests can add an rsvp"    on public.rsvps  for insert to anon with check (true);
 create policy "visitors can add an event" on public.events for insert to anon with check (true);
@@ -127,3 +154,6 @@ create policy "admin deletes rsvps" on public.rsvps  for delete to authenticated
 create policy "admin updates rsvps" on public.rsvps  for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin reads rsvp log" on public.rsvp_log for select to authenticated using (public.is_admin());
 create policy "admin reads events"  on public.events for select to authenticated using (public.is_admin());
+create policy "owner reads admins"   on public.admins for select to authenticated using (public.is_owner());
+create policy "owner adds admins"    on public.admins for insert to authenticated with check (public.is_owner());
+create policy "owner removes admins" on public.admins for delete to authenticated using (public.is_owner() and not is_owner);

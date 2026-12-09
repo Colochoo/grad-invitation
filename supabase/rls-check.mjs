@@ -19,7 +19,8 @@ async function call(method, path, { token, body, returning = false } = {}) {
     headers: {
       apikey: SUPABASE_KEY,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(body ? { 'Content-Type': 'application/json', Prefer: returning ? 'return=representation' : 'return=minimal' } : {}),
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(body || returning ? { Prefer: returning ? 'return=representation' : 'return=minimal' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -62,6 +63,9 @@ check('anon cannot read rsvps', noRows(await call('GET', '/rest/v1/rsvps?select=
 check('anon cannot read events', noRows(await call('GET', '/rest/v1/events?select=*')));
 check('anon cannot read event_summary', noRows(await call('GET', '/rest/v1/event_summary?select=*')));
 check('anon cannot read rsvp_log', noRows(await call('GET', '/rest/v1/rsvp_log?select=*')));
+check('anon cannot read admins', noRows(await call('GET', '/rest/v1/admins?select=*')));
+check('anon cannot add an admin', rejected(await call('POST', '/rest/v1/admins', { body: { email: 'rls-check-anon@example.com' } })));
+check('anon cannot call is_owner()', rejected(await call('POST', '/rest/v1/rpc/is_owner', { body: {} })));
 await call('DELETE', `/rest/v1/rsvps?name=eq.${NAME}`);
 await call('PATCH', `/rest/v1/rsvps?name=eq.${NAME}`, { body: { guests: 9 } });
 
@@ -104,6 +108,26 @@ if (token) {
   check('test rsvps are gone', left.status === 200 && left.json.length === 0);
   const deleted = await call('GET', `/rest/v1/rsvp_log?rsvp_id=eq.${target?.id}&action=eq.delete&select=old_row`, { token });
   check('the deletion is in rsvp_log with a snapshot', deleted.status === 200 && deleted.json[0]?.old_row?.children === 2);
+}
+
+// ---- owner: manages the admins list (ADMIN_EMAIL must be the owner for these) ----
+if (token) {
+  const TEST_ADMIN = 'rls-check-admin@example.com';
+  await call('DELETE', `/rest/v1/admins?email=eq.${TEST_ADMIN}`, { token });
+  const owner = await call('POST', '/rest/v1/rpc/is_owner', { token, body: {} });
+  check('the signed-in account is the owner', owner.status === 200 && owner.json === true);
+  const added = await call('POST', '/rest/v1/admins', { token, returning: true, body: { email: TEST_ADMIN } });
+  check('owner can add an admin', added.status < 300 && added.json?.[0]?.is_owner === false);
+  check('adding the same admin twice is rejected', rejected(await call('POST', '/rest/v1/admins', { token, body: { email: TEST_ADMIN } })));
+  check('owner cannot create a second owner', rejected(await call('POST', '/rest/v1/admins', { token, body: { email: 'rls-check-owner@example.com', is_owner: true } })));
+  check('owner cannot add an upper-case or malformed email', rejected(await call('POST', '/rest/v1/admins', { token, body: { email: 'Not-Valid@Example.com' } })) && rejected(await call('POST', '/rest/v1/admins', { token, body: { email: 'nope' } })));
+  const list = await call('GET', '/rest/v1/admins?select=email,is_owner', { token });
+  check('owner reads the list, including themselves as owner', list.status === 200 && list.json.some((a) => a.is_owner) && list.json.some((a) => a.email === TEST_ADMIN));
+  await call('DELETE', `/rest/v1/admins?is_owner=eq.true`, { token });
+  const still = await call('GET', '/rest/v1/admins?select=email&is_owner=eq.true', { token });
+  check('the owner cannot be removed', still.status === 200 && still.json.length === 1);
+  const gone = await call('DELETE', `/rest/v1/admins?email=eq.${TEST_ADMIN}`, { token, returning: true });
+  check('owner can remove an admin', gone.status < 300 && gone.json?.length === 1);
 }
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
