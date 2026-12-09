@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeRsvps, funnelRows, averageVisitMinutes } from '../stats.js';
+import { summarizeRsvps, funnelRows, averageVisitMinutes, describeRsvp, describeLogEntry } from '../stats.js';
 
 test('counts confirmed parties, headcount and declines', () => {
   const rows = [
@@ -8,11 +8,11 @@ test('counts confirmed parties, headcount and declines', () => {
     { attending: true, guests: 3 },
     { attending: false, guests: 0 },
   ];
-  assert.deepEqual(summarizeRsvps(rows), { parties: 2, headcount: 5, declined: 1 });
+  assert.deepEqual(summarizeRsvps(rows), { parties: 2, headcount: 5, children: 0, declined: 1 });
 });
 
 test('an empty list summarizes to zeros', () => {
-  assert.deepEqual(summarizeRsvps([]), { parties: 0, headcount: 0, declined: 0 });
+  assert.deepEqual(summarizeRsvps([]), { parties: 0, headcount: 0, children: 0, declined: 0 });
 });
 
 test('funnelRows lists every event type in order, including video likes, zero-filled', () => {
@@ -53,4 +53,46 @@ test('funnelRows converts string counts from the API into numbers', () => {
   const [visit] = funnelRows([{ type: 'visit', total: '9', visitors: '4' }]);
   assert.equal(visit.total, 9);
   assert.equal(visit.visitors, 4);
+});
+
+test('children under 14 are added on top of guests in the headcount', () => {
+  const rows = [
+    { attending: true, guests: 2, children: 3 },
+    { attending: true, guests: 1, children: '1' },
+    { attending: false, guests: 0, children: 0 },
+  ];
+  assert.deepEqual(summarizeRsvps(rows), { parties: 2, headcount: 7, children: 4, declined: 1 });
+});
+
+test('describeRsvp summarizes an answer with plural forms', () => {
+  assert.equal(describeRsvp({ attending: true, guests: 1, children: 0 }), 'Sí · 1 persona');
+  assert.equal(describeRsvp({ attending: true, guests: 3, children: 1 }), 'Sí · 3 personas · 1 niño');
+  assert.equal(describeRsvp({ attending: true, guests: 2, children: 2 }), 'Sí · 2 personas · 2 niños');
+  assert.equal(describeRsvp({ attending: false, guests: 0 }), 'No asistirá');
+});
+
+test('describeLogEntry lists each edited field', () => {
+  const entry = {
+    action: 'edit',
+    old_row: { name: 'Ana', attending: true, guests: 2 },
+    new_row: { name: 'Familia Ana', attending: true, guests: 3, children: 1 },
+  };
+  assert.deepEqual(describeLogEntry(entry), {
+    action: 'edit', name: 'Familia Ana',
+    changes: ['Nombre «Ana» → «Familia Ana»', 'Personas 2 → 3', 'Niños 0 → 1'],
+  });
+});
+
+test('describeLogEntry describes a deleted response from its snapshot', () => {
+  const entry = { action: 'delete', old_row: { name: 'Ana', attending: true, guests: 2, children: 1 }, new_row: null };
+  assert.deepEqual(describeLogEntry(entry), { action: 'delete', name: 'Ana', changes: ['Sí · 2 personas · 1 niño'] });
+});
+
+test('describeLogEntry lists names added and removed', () => {
+  const entry = {
+    action: 'edit',
+    old_row: { name: 'Ana', guests: 2, children: 1, adult_names: ['Ana', 'Luis'], child_names: [] },
+    new_row: { name: 'Ana', guests: 2, children: 1, adult_names: ['Ana', 'Marta'], child_names: ['Leo'] },
+  };
+  assert.deepEqual(describeLogEntry(entry).changes, ['Nombres: + Marta, + Leo, − Luis']);
 });
