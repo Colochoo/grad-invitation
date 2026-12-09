@@ -79,7 +79,7 @@ test('describeLogEntry lists each edited field', () => {
   };
   assert.deepEqual(describeLogEntry(entry), {
     action: 'edit', name: 'Familia Ana',
-    changes: ['Nombre «Ana» → «Familia Ana»', 'Personas 2 → 3', 'Niños 0 → 1'],
+    changes: ['Nombre «Ana» → «Familia Ana»', 'Adultos 2 → 3', 'Niños 0 → 1'],
   });
 });
 

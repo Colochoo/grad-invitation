@@ -34,7 +34,7 @@ export function describeLogEntry(entry) {
   const after = entry.new_row ?? {};
   const changes = [];
   if (before.name !== after.name) changes.push(`Nombre «${before.name}» → «${after.name}»`);
-  if (Number(before.guests) !== Number(after.guests)) changes.push(`Personas ${before.guests} → ${after.guests}`);
+  if (Number(before.guests) !== Number(after.guests)) changes.push(`Adultos ${before.guests} → ${after.guests}`);
   const kidsBefore = Number(before.children ?? 0), kidsAfter = Number(after.children ?? 0);
   if (kidsBefore !== kidsAfter) changes.push(`Niños ${kidsBefore} → ${kidsAfter}`);
   const people = (row) => [...(row.adult_names ?? []), ...(row.child_names ?? [])];

@@ -391,7 +391,7 @@
               <h2 id="rsvps-title" tabindex="-1">Respuestas <small id="rsvp-count" data-wipe></small></h2>
               <div class="scroll">
                 <table>
-                  <thead><tr><th>Nombre</th><th>Respuesta</th><th class="num">Personas</th><th class="num" title="Menores de 14 años">Niños</th><th>Fecha</th><th><span class="sr">Acciones</span></th></tr></thead>
+                  <thead><tr><th>Nombre</th><th>Respuesta</th><th class="num">Adultos</th><th class="num" title="Menores de 14 años">Niños</th><th>Fecha</th><th><span class="sr">Acciones</span></th></tr></thead>
                   <tbody id="rsvps" data-wipe></tbody>
                 </table>
               </div>
@@ -471,7 +471,7 @@
       </div>
       <div class="counts" id="edit-counts">
         <div>
-          <label for="edit-guests">Personas <small>(14+ años)</small></label>
+          <label for="edit-guests">Adultos <small>(14+ años)</small></label>
           <div class="stepper">
             <button type="button" class="btn" data-step="-1" aria-label="Una persona menos">−</button>
             <input type="number" id="edit-guests" min="1" max="10" step="1" inputmode="numeric">
@@ -916,7 +916,7 @@
         const count = el('td', undefined, row.attending ? 'num count' : 'num count none');
         const kids = el('td', row.attending ? String(kidsCount) : '—', kidsCount ? 'num kids' : 'num kids zero');
         if (row.attending) {
-          count.append(el('b', String(row.guests)), el('span', row.guests === 1 ? ' persona' : ' personas', 'unit'));
+          count.append(el('b', String(row.guests)), el('span', row.guests === 1 ? ' adulto' : ' adultos', 'unit'));
           if (kidsCount) count.append(el('span', ` · ${kidsCount} ${kidsCount === 1 ? 'niño' : 'niños'}`, 'unit-kids'));
         } else {
           count.textContent = '—';
@@ -999,7 +999,7 @@
 
       if (row.attending) {
         const facts = el('div', undefined, 'facts');
-        for (const [value, label, extra] of [[adults, 'Personas (14+ años)'], [kids, 'Niños (menores de 14)'], [adults + kids, 'Total esperado', 'total']]) {
+        for (const [value, label, extra] of [[adults, 'Adultos (14+ años)'], [kids, 'Niños (menores de 14)'], [adults + kids, 'Total esperado', 'total']]) {
           const card = el('div', undefined, extra ? `stat ${extra}` : 'stat');
           card.append(el('b', String(value)), el('span', label));
           facts.append(card);
