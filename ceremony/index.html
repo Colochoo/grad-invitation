@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ceremonia de graduación · KSU Commencement</title>
+  <meta name="description" content="Martes 15 de diciembre · 3:00 PM · Convocation Center, Kennesaw State University. Estacionamiento, horario y reglas para invitados.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://graduacion.colochoo.com/ceremony">
+  <link rel="icon" type="image/png" href="/assets/icon-96.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Graduación">
+  <meta property="og:url" content="https://graduacion.colochoo.com/ceremony">
+  <meta property="og:title" content="Ceremonia de graduación · KSU Commencement">
+  <meta property="og:description" content="15 de diciembre · 3:00 PM · Convocation Center, KSU">
+  <meta property="og:image" content="https://graduacion.colochoo.com/assets/og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400..700&family=Orbitron:wght@900&family=Share+Tech+Mono&display=swap">
+  <style>
+    :root { --gold: #d1a940; --gold-ink: #6f5310; --ink: #171717; --muted: #4a4636; --paper: #f6f3ed; --line: #e4dcc6; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    html, body { margin: 0; background: #fff; color: var(--ink); }
+    body { padding: 10px 0; font: 18px/1.5 "Ibarra Real Nova", "Times New Roman", serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .card { --pad: clamp(16px, 4.4vw, 44px); counter-reset: sec; width: min(100% - 20px, 720px); margin: 0 auto; padding: 14px var(--pad) 32px; border: 2px solid var(--gold); }
+    ::selection { background: #f5dc93; color: var(--ink); }
+
+    /* Hero */
+    .top { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .top .ksu { width: 56px; height: auto; }
+    .top .cap { width: 44px; height: auto; justify-self: end; transform: rotate(-15deg); }
+    .event { margin: 0; text-align: center; font: 400 12px/1.5 "Share Tech Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); }
+    /* First screen: the hero fills the viewport between the top row and the quick nav (195px = page chrome around it), content spread evenly */
+    .hero { display: flex; flex-direction: column; justify-content: space-evenly; gap: 16px; min-height: min(calc(100vh - 195px), 760px); min-height: min(calc(100svh - 195px), 760px); text-align: center; }
+    h1, h2 { margin: 0; font-family: "Orbitron", sans-serif; font-weight: 900; text-transform: uppercase; text-wrap: balance; }
+    h1 { font-size: clamp(24px, 7.4vw, 36px); line-height: 1.15; text-shadow: 0 4px 10px rgba(0,0,0,.14); }
+    h2 { font-size: clamp(19px, 5.2vw, 24px); line-height: 1.2; }
+    .divider { display: flex; align-items: center; gap: 8px; width: 60%; margin: 0 auto; color: #b9984e; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: currentColor; }
+    .divider span { width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); }
+    .when { display: block; padding: 22px 12px 24px; background: var(--ink); color: #fff; border-bottom: 5px solid var(--gold); font-weight: 700; font-size: clamp(20px, 6vw, 26px); line-height: 1.25; text-transform: uppercase; letter-spacing: .03em; text-wrap: balance; }
+    .when .hour { display: block; margin-top: 8px; color: #f5c94e; font: 900 clamp(42px, 13.5vw, 60px)/1.05 "Orbitron", sans-serif; letter-spacing: .01em; }
+    .where { margin: 0; font-size: 18px; line-height: 1.35; color: var(--muted); }
+    .where strong { display: block; color: var(--ink); }
+
+    .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+    .timeline li { display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--line); background: var(--paper); }
+    .timeline li.key { border-color: var(--gold); background: #fff8e4; }
+    .timeline time { font: 900 16px/1 "Orbitron", sans-serif; white-space: nowrap; }
+    .timeline span { font-size: 17px; line-height: 1.3; }
+
+    /* Quick nav */
+    .jump { position: sticky; top: 0; z-index: 2; margin: 24px 0 0; padding: 8px 0; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+    .jump a { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; border: 1.5px solid #bdb59f; border-radius: 999px; text-decoration: none;
+      font: 400 12px "Share Tech Mono", monospace; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+    .jump a:hover { border-color: var(--gold); background: var(--paper); }
+
+    /* Sections */
+    section { padding-top: 32px; counter-increment: sec; }
+    /* Break between blocks: a rule that reaches the card border, with the hero's gold diamond on it */
+    section + section, footer { position: relative; margin: 32px calc(-1 * var(--pad)) 0; padding-inline: var(--pad); border-top: 1px solid var(--line); }
+    section + section::before, footer::before { content: ""; position: absolute; top: -6px; left: 50%; width: 10px; height: 10px; margin-left: -5px; background: #b9984e; transform: rotate(45deg); box-shadow: 0 0 0 7px #fff; }
+    section > header { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; align-items: center; margin-bottom: 18px; }
+    section > header::before { content: counter(sec, decimal-leading-zero); display: grid; place-items: center; width: 44px; height: 44px; background: var(--gold); color: var(--ink); font: 900 16px/1 "Orbitron", sans-serif; }
+    p { margin: 0 0 14px; text-wrap: pretty; }
+    .lead { font-size: 19px; }
+    ul.bullets { margin: 0; padding-left: 1.1em; display: grid; gap: 12px; }
+    ul.bullets li { padding-left: 2px; text-wrap: pretty; }
+    ul.bullets li::marker { color: var(--gold); }
+    strong { font-weight: 700; }
+    .en { font-style: italic; }
+
+    /* Address + map buttons */
+    .address { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 14px 16px; border: 1.5px solid var(--line); background: var(--paper); }
+    .address p { margin: 0; }
+    .copy { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid #bdb59f; border-radius: 2px; background: #fff; color: var(--ink); cursor: pointer; }
+    .copy:hover { border-color: var(--gold); }
+    .copy svg { width: 22px; height: 22px; }
+    .copy .ok, .copy.done .cp { display: none; }
+    .copy.done { background: var(--gold); border-color: var(--gold); }
+    .copy.done .ok { display: block; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .address b { display: block; margin-bottom: 4px; font: 400 12px/1.3 "Share Tech Mono", monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-ink); }
+    .address span { display: block; font-size: 21px; font-weight: 700; line-height: 1.3; }
+    .btn--wide { display: flex; width: 100%; min-height: 56px; margin-bottom: 20px; font-size: 16px; }
+    .btn { min-height: 52px; padding: 0 14px; border: 0; border-radius: 2px; background: var(--gold); color: var(--ink); text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font: 400 15px "Share Tech Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+    .btn svg { width: 22px; height: 22px; flex: none; }
+    .btn:hover { background: #c49a2f; }
+    .btn--ghost { background: #fff; border: 1.5px solid #bdb59f; }
+    .btn--ghost:hover { background: var(--paper); border-color: var(--gold); }
+
+    /* iPhone/iPad: one button opens this chooser; everything else goes straight to Google Maps */
+    .sheet { width: min(100% - 20px, 420px); margin: auto auto max(10px, env(safe-area-inset-bottom)); padding: 20px 16px 16px; border: 2px solid var(--gold); background: #fff; color: var(--ink); }
+    .sheet::backdrop { background: rgba(23,23,23,.55); }
+    .sheet h3 { margin: 0 0 4px; font: 900 17px/1.2 "Orbitron", sans-serif; text-transform: uppercase; }
+    .sheet p { margin: 0 0 12px; font-size: 17px; color: var(--muted); }
+    .sheet .btn { display: flex; width: 100%; margin-top: 8px; }
+    .sheet .btn--ghost { min-height: 48px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .sheet[open] { animation: rise .26s cubic-bezier(.16, 1, .3, 1); }
+      .sheet[open]::backdrop { animation: fade .26s ease-out; }
+    }
+    @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+    @keyframes fade { from { opacity: 0; } }
+
+    figure { margin: 0; }
+    .map { position: relative; aspect-ratio: 4 / 3; border: 1.5px solid var(--line); overflow: hidden; background: var(--paper); }
+    .map-world { position: absolute; inset: 0; }
+    .map-crop { position: absolute; inset: 0; }
+    .map-crop img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .map-full { display: none; }
+    .map-spots { position: absolute; inset: 0; pointer-events: none; }
+    /* Interactive map (JS adds .is-live): the sharp detail sits on the full campus map, so pinching out reveals the rest of KSU.
+       World units are pixels of ksu-campus-map.webp (1600x2068); the detail is at 480,1008 and is 384x288 there. */
+    .map.is-live { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .map.is-live.dragging { cursor: grabbing; }
+    .map.is-live .map-world { inset: auto; left: 0; top: 0; width: 1600px; height: 2068px; transform-origin: 0 0; }
+    .map.is-live .map-full { display: block; position: absolute; left: 0; top: 0; width: 1600px; height: 2068px; }
+    .map.is-live .map-crop { inset: auto; left: 480px; top: 1008px; width: 384px; height: 288px; }
+    .map-ctrl { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; gap: 6px; }
+    .map-ctrl[hidden], .map-btn[hidden], .map-hint[hidden] { display: none; }
+    .map-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid #bdb59f; border-radius: 2px; background: rgba(255,255,255,.95); color: var(--ink); font: 400 24px/1 "Share Tech Mono", monospace; cursor: pointer; }
+    .map-btn:hover { background: var(--paper); border-color: var(--gold); }
+    .map-btn svg { width: 20px; height: 20px; }
+    .map-hint { margin: 10px 0 0; text-align: center; text-wrap: balance; font: 400 12px/1.4 "Share Tech Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-ink); }
+    /* Outlines sit over the building shapes in ksu-map-convocation.webp (960×720); the corner badge matches the legend */
+    .spot { position: absolute; border: 3px solid var(--ink); border-radius: 6px; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; animation: glow 2.2s ease-in-out infinite; }
+    .spot::before { content: attr(data-n); position: absolute; top: -13px; left: -13px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+      background: var(--ink); color: #fff; font: 900 12px/1 "Orbitron", sans-serif; box-shadow: 0 0 0 2px #fff; }
+    .spot.dot { border-color: transparent; box-shadow: none; animation: none; }
+    .spot.dot::before { top: 50%; left: 50%; margin: -13px 0 0 -13px; }
+    @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(255,255,255,.85), inset 0 0 0 2px #fff; } }
+    @media (prefers-reduced-motion: reduce) { .spot { animation: none; } }
+    figcaption { margin-top: 12px; font-size: 17px; line-height: 1.4; color: var(--muted); text-wrap: pretty; }
+    .legend { list-style: none; margin: 12px 0 0; color: var(--ink); padding: 0; display: grid; gap: 6px; font-size: 17px; }
+    .legend li { display: flex; align-items: center; gap: 10px; }
+    .legend i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font: 900 12px/1 "Orbitron", sans-serif; font-style: normal; }
+    .map-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .map-links .btn { font-size: 13px; min-height: 48px; }
+
+    /* Bags */
+    .bags-note { padding: 20px 18px 8px; background: var(--ink); color: #fff; }
+    .bags-note h3 { margin: 0 0 10px; font: 900 15px/1.3 "Orbitron", sans-serif; text-transform: uppercase; color: var(--gold); }
+    .bags-note a { color: #fff; }
+    .bags { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
+    .bag { padding: 20px 18px; background: #f5c94e; text-align: center; }
+    .bag svg { display: block; width: 44px; height: 44px; margin: 0 auto 10px; color: #7a5a0c; }
+    .bag h3 { margin: 0; font: 900 18px/1.2 "Orbitron", sans-serif; text-wrap: balance; }
+    .bag h3::after { content: ""; display: block; width: 44px; height: 4px; margin: 10px auto 12px; background: #b58a1f; }
+    .bag p { margin: 0; font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+    .bag .size { display: block; margin-bottom: 4px; font-weight: 700; font-size: 19px; }
+
+    /* Prohibited */
+    .no-list { list-style: none; margin: 0; padding: 0; columns: 2 260px; column-gap: 28px; }
+    .no-list li { break-inside: avoid; display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.35; }
+    .no-list li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid #9b1c1c;
+      background: linear-gradient(45deg, transparent 44%, #9b1c1c 44% 56%, transparent 56%); }
+    .exception { margin-top: 16px; padding: 14px 16px; border: 1.5px solid var(--gold); background: #fff8e4; }
+
+    footer { padding-top: 32px; text-align: center; font-size: 15px; color: var(--muted); }
+    footer .btn { margin-top: 12px; font-size: 13px; min-height: 44px; }
+
+    @media (max-width: 430px) {
+      .map-links { grid-template-columns: 1fr; }
+      .timeline li { grid-template-columns: 80px 1fr; gap: 10px; }
+      .jump { gap: 4px; }
+      .jump a { padding: 0 3px; font-size: 11px; letter-spacing: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top">
+      <img class="ksu" src="/assets/img/logo-ksu.svg" alt="Kennesaw State University" width="431" height="418">
+      <p class="event">KSU Commencement<br>Fall 2026</p>
+      <img class="cap" src="/assets/img/cap-grad.svg" alt="" width="392" height="268">
+    </div>
+
+    <header class="hero">
+      <h1>Ceremonia de Graduación</h1>
+      <div class="divider" aria-hidden="true"><span></span></div>
+      <time class="when" datetime="2026-12-15T15:00">Martes 15 de diciembre<span class="hour">3:00 PM</span></time>
+      <p class="where"><strong>Convocation Center</strong>Kennesaw State University</p>
+      <ol class="timeline" aria-label="Horario">
+        <li><time datetime="2026-12-15T13:30">1:30 PM</time><span>Abren las puertas</span></li>
+        <li><time datetime="2026-12-15T14:45">2:45 PM</time><span>Último momento para apartar asientos</span></li>
+        <li class="key"><time datetime="2026-12-15T15:00">3:00 PM</time><span><strong>Inicia la ceremonia</strong>, puntual</span></li>
+      </ol>
+    </header>
+
+    <nav class="jump" aria-label="Secciones">
+      <a href="#llegar">Llegar</a>
+      <a href="#boletos">Boletos</a>
+      <a href="#guia">Reglas</a>
+      <a href="#bolsas">Bolsas</a>
+      <a href="#prohibidos">Prohibido</a>
+    </nav>
+
+    <section id="llegar" aria-labelledby="llegar-h">
+      <header>
+        <h2 id="llegar-h">Cómo llegar y estacionarse</h2>
+      </header>
+      <div class="address">
+        <p><b>Estacionamiento East Deck</b><span id="addr-text">305 Hopkins Dr NW, Kennesaw, GA 30144</span></p>
+        <button class="copy" id="copy-addr" type="button" hidden aria-label="Copiar dirección">
+          <svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+          <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </button>
+        <span class="sr-only" id="copy-status" role="status"></span>
+      </div>
+      <a class="btn btn--wide" id="open-map" href="https://www.google.com/maps/search/?api=1&amp;query=305+Hopkins+Dr+NW%2C+Kennesaw%2C+GA+30144" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        Cómo llegar
+      </a>
+      <dialog class="sheet" id="map-choice" aria-labelledby="map-choice-h">
+        <h3 id="map-choice-h">Abrir con…</h3>
+        <p>Elige tu app de mapas.</p>
+        <a class="btn" href="https://maps.apple.com/?q=East%20Deck%20KSU&amp;address=305%20Hopkins%20Dr%20NW%2C%20Kennesaw%2C%20GA%2030144" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg> Apple Maps</a>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=305+Hopkins+Dr+NW%2C+Kennesaw%2C+GA+30144" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Google Maps</a>
+        <button class="btn btn--ghost" type="button" data-close>Cancelar</button>
+      </dialog>
+      <figure>
+        <div class="map" id="map">
+          <div class="map-world">
+            <img class="map-full" data-src="/assets/img/ksu-campus-map.webp" width="1600" height="2068" alt="" aria-hidden="true" decoding="async">
+            <div class="map-crop">
+              <img src="/assets/img/ksu-map-convocation.webp" width="960" height="720" loading="lazy"
+                   alt="Mapa de KSU: el East Deck está sobre Hopkins Dr, justo al lado del Convocation Center.">
+            </div>
+          </div>
+          <div class="map-spots" aria-hidden="true">
+            <span class="spot" data-n="1" style="left:33%;top:41%;width:19.3%;height:41.5%"></span>
+            <span class="spot" data-n="2" style="left:41.5%;top:15.3%;width:23%;height:26%"></span>
+          </div>
+          <div class="map-ctrl" hidden>
+            <button class="map-btn" type="button" data-zoom="reset" aria-label="Restablecer mapa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+            <button class="map-btn" type="button" data-zoom="in" aria-label="Acercar mapa">+</button>
+            <button class="map-btn" type="button" data-zoom="out" aria-label="Alejar mapa">&minus;</button>
+          </div>
+        </div>
+        <p class="map-hint" id="map-hint" hidden></p>
+        <figcaption>
+          El <strong>East Deck</strong> está justo al lado del <strong>Convocation Center</strong>.
+          <ul class="legend">
+            <li><i aria-hidden="true">1</i> East Deck: estacionamiento</li>
+            <li><i aria-hidden="true">2</i> Convocation Center: ceremonia</li>
+          </ul>
+        </figcaption>
+      </figure>
+      <div class="map-links">
+        <a class="btn btn--ghost" href="/assets/img/ksu-campus-map.webp" target="_blank" rel="noopener">Mapa del campus</a>
+        <a class="btn btn--ghost" href="/assets/ksu-campus-map.pdf" target="_blank" rel="noopener">Descargar PDF</a>
+      </div>
+    </section>
+
+    <section id="boletos" aria-labelledby="boletos-h">
+      <header>
+        <h2 id="boletos-h">Boletos</h2>
+      </header>
+      <p class="lead">Los boletos (tickets) para la ceremonia los entrega el graduado.</p>
+      <ul class="bullets">
+        <li><strong>Cada invitado necesita su propio boleto</strong> para entrar al Convocation Center.</li>
+        <li>Los niños de 3 años o menos no necesitan boleto.</li>
+        <li>Lleva tu boleto contigo y tenlo a la mano al llegar a la puerta. Las puertas abren a la <strong>1:30 PM</strong>.</li>
+        <li>El boleto es para entrar: los asientos <strong>no están asignados</strong>, son por orden de llegada (general admission).</li>
+        <li>Si todavía no tienes tu boleto, pídeselo a tu graduado antes del día de la ceremonia.</li>
+      </ul>
+    </section>
+
+    <section id="guia" aria-labelledby="guia-h">
+      <header>
+        <h2 id="guia-h">Indicaciones de la ceremonia</h2>
+      </header>
+      <p class="lead">La graduación es un momento muy emocionante para ti y para tu graduado. Por favor sigue estas indicaciones y sé considerado con los demás invitados, para que todos tengan una gran experiencia. ¡Gracias!</p>
+      <ul class="bullets">
+        <li>La ceremonia será en el <a href="https://www.google.com/maps/search/?api=1&amp;query=KSU+Convocation+Center%2C+Kennesaw%2C+GA" target="_blank" rel="noopener">Convocation Center</a>.</li>
+        <li>Las puertas abren 1.5 horas antes de la ceremonia: a la <strong>1:30 PM</strong>.</li>
+        <li>Hay una <a href="#bolsas">clear bag policy</a> (política de bolsas transparentes) para la graduación.</li>
+        <li>No se permite entrar comida ni bebidas de afuera al Convocation Center. Hay un puesto de comida (concession stand) abierto al entrar al edificio.</li>
+        <li>Calcula suficiente tiempo para llegar a KSU, estacionarte, entrar al edificio y sentarte antes de la ceremonia. <strong>La ceremonia empezará puntualmente a la hora anunciada.</strong> Al iniciar, quienes lleguen tarde esperarán en el Atrium hasta que termine la entrada de los graduados (processional). Gracias por tu comprensión.</li>
+        <li>Los asientos para invitados son por orden de llegada (general admission).</li>
+        <li><strong>Debes presentar tu boleto (ticket) para entrar.</strong> Tu graduado te lo entrega: más detalles en <a href="#boletos">Boletos</a>.</li>
+        <li>Apartar asientos en el Convocation Center solo se permite hasta 15 minutos antes de que empiece la ceremonia (2:45 PM).</li>
+        <li>No se permiten coches de bebé (strollers) en la arena, pero habrá un lugar para dejarlos (stroller check-in) en el lobby.</li>
+        <li>No se permiten globos dentro del Convocation Center.</li>
+        <li>Al terminar la ceremonia, todos los graduados estarán afuera del Convocation Center. Planifiquen con anticipación y pónganse de acuerdo en un punto de encuentro para reunirse con sus invitados y graduados.</li>
+      </ul>
+    </section>
+
+    <section id="bolsas" aria-labelledby="bolsas-h">
+      <header>
+        <h2 id="bolsas-h">Bolsas permitidas para entrar</h2>
+      </header>
+      <div class="bags-note">
+        <h3>Todas las bolsas serán revisadas</h3>
+        <p>En Kennesaw State University, las políticas del lugar buscan garantizar la seguridad y el bienestar de todos los asistentes durante la graduación. Se requieren bolsas transparentes, con medidas que no pasen de 12"×6"×12" para bolsas tipo tote, 11"×11" para bolsas zip lock, y 6.5"×4.5" para clutches o bolsos pequeños. Todas las bolsas están sujetas a revisión. Entre los artículos prohibidos están las armas, la comida de afuera y los letreros grandes. Mira la <a href="#prohibidos">lista completa de artículos prohibidos</a> abajo.</p>
+        <p>Para tu comodidad, <strong>hay un servicio para guardar bolsas (bag check) de $5 en el lugar</strong>; todo lo recaudado apoya a KSU Cares. Recuerda también que KSU es un campus libre de humo, y seguridad puede revisar cualquier artículo en cualquier momento.</p>
+      </div>
+      <div class="bags">
+        <article class="bag">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><path d="M36 38V20a14 14 0 0 1 28 0v18"/><path d="M18 38h64l-4 50-8 8H30l-8-8Z"/></svg>
+          <h3>Bolso tote transparente</h3>
+          <p><span class="size">Máximo 12"×6"×12"</span>El logo solo puede estar en un lado de la bolsa. Lo que lleves dentro debe ir suelto.</p>
+        </article>
+        <article class="bag">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="10" width="76" height="82"/><path d="M12 18h76M12 24h76"/></svg>
+          <h3>Bolsa transparente con cierre</h3>
+          <p><span class="size">Máximo 11"×11"</span>Transparente y resellable.</p>
+        </article>
+        <article class="bag">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="30" width="64" height="56" rx="4"/><path d="M18 40h64"/><path d="M74 30c4-12 12-20 18-22"/></svg>
+          <h3>Cartera de mano o bolso pequeño</h3>
+          <p><span class="size">Máximo 6.5"×4.5"</span>Puede tener manija o correa.<br><strong>No</strong> necesita ser transparente.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="prohibidos" aria-labelledby="prohibidos-h">
+      <header>
+        <h2 id="prohibidos-h">Artículos prohibidos</h2>
+      </header>
+      <p>Seguridad tiene derecho a revisar cualquier artículo en cualquier momento por motivos de seguridad. Los artículos prohibidos deben regresarse al carro o desecharse antes de entrar. <strong>No habrá ningún lugar para guardarlos.</strong></p>
+      <ul class="no-list">
+        <li>Alcohol</li>
+        <li>Latas de aerosol o presurizadas</li>
+        <li>Animales (excepto animales de servicio y en entrenamiento de servicio)</li>
+        <li>Objetos para hacer ruido: bocinas de aire (airhorns), silbatos, instrumentos musicales, etc.</li>
+        <li>Globos (o globos en palito)</li>
+        <li>Pañaleras (diaper bags)</li>
+        <li>Banderas, mantas, pósters o letreros de más de 24"×18" (tamaño póster mediano)</li>
+        <li>Floreros</li>
+        <li>Volantes, folletos o publicidad</li>
+        <li>Artículos de vidrio de cualquier tipo</li>
+        <li>Brillantina (glitter)</li>
+        <li>Sustancias ilegales, drogas y químicos de cualquier tipo</li>
+        <li>Inflables</li>
+        <li>Instrumentos de cualquier tipo</li>
+        <li>Punteros láser</li>
+        <li>Confeti no biodegradable</li>
+        <li>Fuego o llamas abiertas</li>
+        <li>Comida o bebidas de afuera (se permiten botellas vacías)</li>
+        <li>Palos o bastones de cualquier tipo (metal, plástico, madera)</li>
+        <li>Armas, bengalas, fuegos artificiales y dispositivos de humo</li>
+        <li>Fumar cigarros, puros, cigarros electrónicos, vapes, juuls, tabaco de mascar (dip, chew), etc.</li>
+        <li>Trípodes y cámaras con lentes de más de 4 pulgadas</li>
+      </ul>
+      <p class="exception"><strong>Excepción:</strong> las bolsas médicas solo se permiten si no son más grandes de lo necesario para llevar el equipo médico requerido.</p>
+    </section>
+
+    <footer>
+      <p>Información oficial de Kennesaw State University (kennesaw.edu).</p>
+      <a class="btn btn--ghost" href="/">Ver la invitación</a>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var btn = document.getElementById('copy-addr'), text = document.getElementById('addr-text'), status = document.getElementById('copy-status');
+      if (!btn || !text) return;
+      btn.hidden = false;
+      var timer;
+      function copy(str) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(str);
+        return new Promise(function (ok, fail) {
+          var t = document.createElement('textarea');
+          t.value = str; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(t); t.select();
+          var done = false;
+          try { done = document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(t);
+          done ? ok() : fail();
+        });
+      }
+      btn.addEventListener('click', function () {
+        var str = text.textContent.trim();
+        copy(str).then(function () {
+          btn.classList.add('done'); status.textContent = 'Dirección copiada';
+          clearTimeout(timer);
+          timer = setTimeout(function () { btn.classList.remove('done'); status.textContent = ''; }, 2000);
+        }, function () { status.textContent = 'No se pudo copiar la dirección'; });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var link = document.getElementById('open-map');
+      var sheet = document.getElementById('map-choice');
+      if (!link || !sheet || typeof sheet.showModal !== 'function') return;
+      // iPhone, or iPad (which reports itself as a Mac): offer Apple Maps or Google Maps.
+      // Android and desktop keep the plain link, which opens Google Maps directly.
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!ios) return;
+      link.addEventListener('click', function (e) { e.preventDefault(); sheet.showModal(); });
+      sheet.addEventListener('click', function (e) {
+        if (e.target === sheet || e.target.closest('[data-close], a')) sheet.close();
+      });
+    })();
+  </script>
+  <script>
+    // Canvas-style map: drag to move, pinch or +/− to zoom. State lives only in memory, so a refresh always returns to the default view.
+    (function () {
+      var map = document.getElementById('map');
+      if (!map) return;
+      var world = map.querySelector('.map-world'), full = map.querySelector('.map-full');
+      var ctrl = map.querySelector('.map-ctrl'), resetBtn = map.querySelector('[data-zoom="reset"]');
+      var hint = document.getElementById('map-hint');
+      var spots = [].map.call(map.querySelectorAll('.spot'), function (el) {
+        return { el: el, l: parseFloat(el.style.left), t: parseFloat(el.style.top), w: parseFloat(el.style.width), h: parseFloat(el.style.height) };
+      });
+      var MAP_W = 1600, MAP_H = 2068, CROP = { x: 480, y: 1008, w: 384, h: 288 };
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var vw, vh, s0, sMin, sMax, s, tx, ty, d0, raf, loaded = false;
+
+      function ensureFull() { if (!loaded) { loaded = true; full.src = full.getAttribute('data-src'); } }
+      function limit(v) { return Math.min(sMax, Math.max(sMin, v)); }
+      function fit(ns, x, y) {
+        ns = limit(ns);
+        var w = MAP_W * ns, h = MAP_H * ns;
+        return { s: ns,
+          x: w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, x)),
+          y: h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, y)) };
+      }
+      function render() {
+        world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+        spots.forEach(function (p) {
+          var w = CROP.w * p.w / 100 * s, h = CROP.h * p.h / 100 * s;
+          p.el.style.left = (tx + (CROP.x + CROP.w * p.l / 100) * s) + 'px';
+          p.el.style.top = (ty + (CROP.y + CROP.h * p.t / 100) * s) + 'px';
+          p.el.style.width = w + 'px';
+          p.el.style.height = h + 'px';
+          p.el.classList.toggle('dot', w < 30);
+        });
+        resetBtn.hidden = Math.abs(s - s0) < .002 && Math.abs(tx - d0.x) < 2 && Math.abs(ty - d0.y) < 2;
+      }
+      function apply(o) { s = o.s; tx = o.x; ty = o.y; render(); }
+      function animateTo(o) {
+        cancelAnimationFrame(raf);
+        o = fit(o.s, o.x, o.y);
+        if (reduce.matches) return apply(o);
+        var f = { s: s, x: tx, y: ty }, t0 = performance.now();
+        (function step(t) {
+          var p = Math.min(1, (t - t0) / 220), e = 1 - Math.pow(1 - p, 3);
+          apply({ s: f.s + (o.s - f.s) * e, x: f.x + (o.x - f.x) * e, y: f.y + (o.y - f.y) * e });
+          if (p < 1) raf = requestAnimationFrame(step);
+        })(t0);
+      }
+      function zoomAt(k, cx, cy, animate) {
+        var ns = limit(s * k), r = ns / s;
+        var o = { s: ns, x: cx - (cx - tx) * r, y: cy - (cy - ty) * r };
+        if (animate) animateTo(o); else apply(fit(o.s, o.x, o.y));
+      }
+      function layout() {
+        var keep = d0 && !(Math.abs(s - s0) < .002 && Math.abs(tx - d0.x) < 2 && Math.abs(ty - d0.y) < 2);
+        vw = map.clientWidth; vh = map.clientHeight;
+        s0 = Math.max(vw / CROP.w, vh / CROP.h);
+        sMin = vw / MAP_W; sMax = s0 * 3;
+        d0 = { x: vw / 2 - (CROP.x + CROP.w / 2) * s0, y: vh / 2 - (CROP.y + CROP.h / 2) * s0 };
+        apply(keep ? fit(s, tx, ty) : { s: s0, x: d0.x, y: d0.y });
+      }
+
+      map.classList.add('is-live');
+      map.setAttribute('role', 'group');
+      map.setAttribute('aria-label', 'Mapa interactivo');
+      map.tabIndex = 0;
+      ctrl.hidden = false;
+      hint.hidden = false;
+      hint.textContent = window.matchMedia('(pointer: coarse)').matches
+        ? 'Arrastra para mover el mapa y pellizca para acercar o alejar.'
+        : 'Arrastra para mover el mapa y usa + y − para acercar o alejar.';
+      layout();
+      if (window.ResizeObserver) new ResizeObserver(layout).observe(map);
+
+      ctrl.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-zoom]');
+        if (!b) return;
+        ensureFull();
+        var z = b.getAttribute('data-zoom');
+        if (z === 'reset') animateTo({ s: s0, x: d0.x, y: d0.y });
+        else zoomAt(z === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2, true);
+      });
+
+      // Canvas gestures with pointer events: one pointer drags (with a little momentum), two pointers pinch and pan.
+      var ptrs = {}, count = 0, base = null, vel = { x: 0, y: 0, t: 0 };
+      function pts() {
+        var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]];
+        return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+      }
+      function local(e) {
+        var r = map.getBoundingClientRect();
+        return { x: e.clientX - r.left - map.clientLeft, y: e.clientY - r.top - map.clientTop };
+      }
+      function rebase() {
+        if (count === 2) { var p = pts(); base = { cx: p.cx, cy: p.cy, d: p.d, s: s, x: tx, y: ty }; }
+        else if (count === 1) { var q = ptrs[Object.keys(ptrs)[0]]; base = { cx: q.x, cy: q.y, s: s, x: tx, y: ty }; }
+        else base = null;
+      }
+      map.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 || e.target.closest('.map-ctrl') || count >= 2) return;
+        cancelAnimationFrame(raf); ensureFull();
+        ptrs[e.pointerId] = local(e); count++;
+        map.setPointerCapture(e.pointerId);
+        map.classList.add('dragging');
+        vel = { x: 0, y: 0, t: performance.now() };
+        rebase();
+      });
+      map.addEventListener('pointermove', function (e) {
+        if (!ptrs[e.pointerId] || !base) return;
+        var l = local(e), now = performance.now();
+        ptrs[e.pointerId] = l;
+        if (count === 2) {
+          var p = pts(), k = limit(base.s * p.d / base.d);
+          apply(fit(k, p.cx - (base.cx - base.x) / base.s * k, p.cy - (base.cy - base.y) / base.s * k));
+        } else {
+          var px = tx, py = ty;
+          apply(fit(s, base.x + l.x - base.cx, base.y + l.y - base.cy));
+          var dt = Math.max(1, now - vel.t);
+          vel = { x: .8 * vel.x + .2 * (tx - px) / dt, y: .8 * vel.y + .2 * (ty - py) / dt, t: now };
+        }
+      });
+      function release(e) {
+        if (!ptrs[e.pointerId]) return;
+        delete ptrs[e.pointerId]; count--;
+        rebase();
+        if (count > 0) return;
+        map.classList.remove('dragging');
+        if (reduce.matches || e.type === 'pointercancel' || performance.now() - vel.t > 80) return;
+        var vx = Math.max(-2, Math.min(2, vel.x)), vy = Math.max(-2, Math.min(2, vel.y)), last = performance.now();
+        (function glide(t) {
+          var dt = t - last; last = t;
+          vx *= Math.pow(.9, dt / 16); vy *= Math.pow(.9, dt / 16);
+          apply(fit(s, tx + vx * dt, ty + vy * dt));
+          if (Math.abs(vx) + Math.abs(vy) > .03) raf = requestAnimationFrame(glide);
+        })(last);
+      }
+      map.addEventListener('pointerup', release);
+      map.addEventListener('pointercancel', release);
+      map.addEventListener('dragstart', function (e) { e.preventDefault(); }); // no native image drag: it would cancel the pointer
+      ['gesturestart', 'gesturechange'].forEach(function (n) { map.addEventListener(n, function (e) { e.preventDefault(); }); });
+
+      // Trackpad pinch (ctrl + wheel) zooms.
+      map.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey) return;
+        e.preventDefault(); ensureFull();
+        var r = map.getBoundingClientRect();
+        zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left - map.clientLeft, e.clientY - r.top - map.clientTop, false);
+      }, { passive: false });
+      map.addEventListener('keydown', function (e) {
+        var k = e.key, step = 48;
+        if (k === '+' || k === '=') zoomAt(1.4, vw / 2, vh / 2, true);
+        else if (k === '-') zoomAt(1 / 1.4, vw / 2, vh / 2, true);
+        else if (k === '0') animateTo({ s: s0, x: d0.x, y: d0.y });
+        else if (k === 'ArrowLeft') animateTo({ s: s, x: tx + step, y: ty });
+        else if (k === 'ArrowRight') animateTo({ s: s, x: tx - step, y: ty });
+        else if (k === 'ArrowUp') animateTo({ s: s, x: tx, y: ty + step });
+        else if (k === 'ArrowDown') animateTo({ s: s, x: tx, y: ty - step });
+        else return;
+        ensureFull(); e.preventDefault();
+      });
+    })();
+  </script>
+</body>
+</html>
